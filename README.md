@@ -64,6 +64,13 @@
 
 ---
 
+12. **Herramientas de venta y seguimiento (ficha del negocio):**
+   * **Cliente misterioso:** escribes al negocio como un cliente cualquiera, la app cuenta cuánto tardan en contestar (el cronómetro sigue aunque cierres la app) y ese tiempo sube o baja su oportunidad.
+   * **Reseñas y horario de Google:** consulta a pedido (tiene costo y queda guardada) que detecta quejas de atención y las suma a la oportunidad.
+   * **Guion de reunión:** guion de llamada y de visita, cuatro preguntas previas y respuestas a las cinco objeciones más comunes.
+   * **Calculadora de pérdidas y precio recomendado:** en la propuesta de ReservasIA, estima lo que pierde el negocio y propone mensualidad (20–30 % de lo perdido al año según tamaño) e implantación (6–12 cuotas); es una estimación editable.
+   * **Metas semanales:** en *Historial → Resumen*, progreso frente a las metas que defines en Ajustes.
+
 ## 🛠️ Tecnologías
 
 * **Frontend:** [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/)

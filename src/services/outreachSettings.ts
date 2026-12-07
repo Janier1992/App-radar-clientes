@@ -27,6 +27,9 @@ export interface OutreachSettings {
   proposalValidityDays: number; // vigencia de la propuesta
   proposalTerms: string; // condiciones, una por línea (forma de pago, tiempos…)
   founderOffer: string; // condición especial para clientes fundadores (opcional)
+  goalSaved: number; // objetivo semanal: negocios guardados en la lista
+  goalContacted: number; // objetivo semanal: negocios contactados
+  goalInterested: number; // objetivo semanal: negocios interesados (respondieron o pasaron a reunión)
   notificationsEnabled: boolean; // avisos del navegador con demos y seguimientos pendientes
   whatsappTarget: 'auto' | 'web' | 'app'; // dónde se abre el chat: automático (web en computador, app en celular), WhatsApp Web o la app
   useEmojis: boolean; // quitar los emojis de los mensajes si el dispositivo los muestra como cuadros con «?»
@@ -57,6 +60,9 @@ export const DEFAULT_OUTREACH_SETTINGS: OutreachSettings = {
   proposalValidityDays: 15,
   proposalTerms: '',
   founderOffer: '',
+  goalSaved: 20,
+  goalContacted: 10,
+  goalInterested: 3,
   notificationsEnabled: false,
   whatsappTarget: 'auto',
   useEmojis: true,

@@ -374,6 +374,35 @@ const PricesCard: React.FC<{ settings: OutreachSettings; onChange: (s: OutreachS
 
 
 /** Avisos del navegador para demos y seguimientos. Solo funcionan mientras la app está abierta o en segundo plano. */
+const GoalsCard: React.FC<{ settings: OutreachSettings; onChange: (s: OutreachSettings) => void }> = ({ settings, onChange }) => {
+  const field = 'w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-hidden';
+  const goal = (key: 'goalSaved' | 'goalContacted' | 'goalInterested', label: string) => (
+    <label className="block space-y-1">
+      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</span>
+      <input
+        type="number"
+        min={0}
+        className={field}
+        value={settings[key]}
+        onChange={(e) => onChange({ ...settings, [key]: Math.max(0, Math.round(Number(e.target.value) || 0)) })}
+      />
+    </label>
+  );
+  return (
+    <section className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
+      <div>
+        <h3 className="text-sm font-bold text-slate-100">Objetivos de la semana</h3>
+        <p className="text-[11px] text-slate-500">Se muestran con su barra de avance en Historial → Resumen.</p>
+      </div>
+      <div className="grid sm:grid-cols-3 gap-3">
+        {goal('goalSaved', 'Negocios en la lista')}
+        {goal('goalContacted', 'Contactados')}
+        {goal('goalInterested', 'Interesados')}
+      </div>
+    </section>
+  );
+};
+
 const NotificationsCard: React.FC<{ settings: OutreachSettings; onChange: (s: OutreachSettings) => void }> = ({ settings, onChange }) => {
   const [permission, setPermission] = useState(notificationPermission());
   const supported = permission !== 'unsupported';
@@ -993,6 +1022,7 @@ export const AjustesScreen: React.FC<AjustesScreenProps> = ({
       {/* PLANTILLAS DE MENSAJES */}
       <MessageTemplatesCard settings={outreachSettings} seller={sellerProfile} onChange={onUpdateOutreachSettings} />
 
+      <GoalsCard settings={outreachSettings} onChange={onUpdateOutreachSettings} />
       <NotificationsCard settings={outreachSettings} onChange={onUpdateOutreachSettings} />
 
       <PricesCard settings={outreachSettings} onChange={onUpdateOutreachSettings} />

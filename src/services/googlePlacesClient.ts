@@ -1,4 +1,4 @@
-import { BusinessLead } from '../types';
+import { BusinessLead, PlaceDetails } from '../types';
 import { classifyWebsite, calculatePreliminaryScore } from './opportunityScore';
 import { getIncludedPrimaryTypes, isContaminatedBusiness } from './nicheClassifier';
 
@@ -285,4 +285,43 @@ export async function searchGooglePlaces(
 
     return lead;
   });
+}
+
+/**
+ * Pide a Google la ficha completa de UN negocio (reseñas y horario). Cada consulta tiene costo,
+ * por eso solo se hace cuando la persona lo pide y el resultado se guarda en el negocio.
+ * Las reseñas se tratan siempre como texto.
+ */
+export async function fetchPlaceDetails(placeId: string, apiKey: string, isComplaint: (text: string) => boolean): Promise<PlaceDetails> {
+  if (!apiKey || !apiKey.trim()) {
+    throw new Error('No se ha proporcionado una API Key de Google Cloud.');
+  }
+  const response = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=es`, {
+    headers: {
+      'X-Goog-Api-Key': apiKey.trim(),
+      'X-Goog-FieldMask': 'id,reviews,regularOpeningHours',
+    },
+  });
+  if (!response.ok) {
+    const details = parsePlacesApiError(response.status, await response.text());
+    throw new GooglePlacesApiException(details.friendlyMessage, details);
+  }
+  const data = await response.json();
+  const reviews = (Array.isArray(data.reviews) ? data.reviews : [])
+    .map((r: any) => ({
+      rating: typeof r.rating === 'number' ? r.rating : undefined,
+      text: String(r.text?.text ?? r.originalText?.text ?? '').trim(),
+      author: r.authorAttribution?.displayName ? String(r.authorAttribution.displayName) : undefined,
+      when: r.relativePublishTimeDescription ? String(r.relativePublishTimeDescription) : undefined,
+    }))
+    .filter((r: { text: string }) => r.text);
+  const weekdayDescriptions = Array.isArray(data.regularOpeningHours?.weekdayDescriptions)
+    ? data.regularOpeningHours.weekdayDescriptions.map((d: unknown) => String(d))
+    : undefined;
+  return {
+    fetchedAt: new Date().toISOString(),
+    reviews,
+    complaintCount: reviews.filter((r: { text: string }) => isComplaint(r.text)).length,
+    weekdayDescriptions,
+  };
 }

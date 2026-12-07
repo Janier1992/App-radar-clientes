@@ -3,11 +3,14 @@ import { SECTOR_BENEFITS, detectSector, getReservasIaUrl, webSituation } from '.
 import { OutreachSettings, TIENDLY_APP_URL } from './outreachSettings';
 import { downloadBlob, pdfText, stamp } from './historyExport';
 import { qrDataUrl } from './qr';
+import { LossInputs, PricePlan, formatMoney } from './lossCalculator';
 
 export interface ProposalOptions {
   landing: boolean;
   reservas: boolean;
   note?: string; // nota adicional para este negocio
+  /** Cálculo de lo que pierde hoy y precio propuesto (reemplaza los precios de Ajustes para ReservasIA). */
+  calc?: { inputs: LossInputs; lostMonthly: number; lostYearly: number; lostClientsPerMonth: number; plan: PricePlan };
 }
 
 /** ¿Hay al menos un precio configurado? Sin precios la propuesta dice «valor a definir en la demo». */
@@ -84,6 +87,17 @@ export async function exportProposalPdf(opts: {
   for (const p of lead.analysis?.plainProblems?.filter(Boolean).slice(0, 3) ?? []) context.push(p);
   bullets(context);
 
+  if (options.calc && options.reservas && lead.solutionId !== 'tiendly') {
+    const c = options.calc;
+    heading('Lo que pierde hoy por no atender a tiempo');
+    bullets([
+      `Recibe unos ${c.inputs.messagesPerDay} mensajes al día y cerca del ${c.inputs.unansweredPct} % no se contesta a tiempo.`,
+      `Si ${c.inputs.bookingPct} % de esos acabaría reservando, son ~${c.lostClientsPerMonth.toFixed(1)} clientes al mes que se van con la competencia.`,
+      `A ${formatMoney(c.inputs.valuePerClient)} por cliente, eso es ${formatMoney(c.lostMonthly)} al mes y ${formatMoney(c.lostYearly)} al año.`,
+    ]);
+    text('Estimación con datos de referencia; la ajustamos juntos con tus números reales.', M + 8, 9, { color: [100, 116, 139], gap: 2 });
+  }
+
   // Qué incluye
   heading('Qué incluye la propuesta');
   if (options.landing) {
@@ -115,8 +129,13 @@ export async function exportProposalPdf(opts: {
   if (options.landing && !tiendly) rows.push(['Landing page (pago único)', settings.priceLanding.trim()]);
   if (tiendly) rows.push(['Tiendly', settings.tiendlyOffer.trim()]);
   else if (options.reservas) {
-    rows.push(['ReservasIA: implementación (pago único)', settings.priceReservasSetup.trim()]);
-    rows.push(['ReservasIA: mensualidad', settings.priceReservasMonthly.trim()]);
+    if (options.calc) {
+      rows.push([`ReservasIA: implementación (pago único, ${options.calc.plan.setupMonths} cuotas)`, formatMoney(options.calc.plan.setup)]);
+      rows.push(['ReservasIA: mensualidad', formatMoney(options.calc.plan.monthly)]);
+    } else {
+      rows.push(['ReservasIA: implementación (pago único)', settings.priceReservasSetup.trim()]);
+      rows.push(['ReservasIA: mensualidad', settings.priceReservasMonthly.trim()]);
+    }
   }
   const shown = rows.filter(([, price]) => price);
   if (shown.length === 0) {

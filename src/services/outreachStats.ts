@@ -127,3 +127,43 @@ export function computeSummary(tracked: TrackedBusiness[], range: RangeKey, now:
     responsesTotal,
   };
 }
+
+// ---- Objetivos y actividad de la semana (de lunes a domingo) ----
+
+export interface WeekProgress {
+  start: Date; // lunes 00:00
+  saved: number;
+  contacted: number;
+  interested: number;
+  /** Eventos de cada día, de lunes (0) a domingo (6). */
+  perDay: number[];
+  todayIndex: number;
+}
+
+export const WEEKDAY_SHORT = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+export function computeWeekProgress(tracked: TrackedBusiness[], now: Date): WeekProgress {
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  const todayIndex = (start.getDay() + 6) % 7; // lunes = 0
+  start.setDate(start.getDate() - todayIndex);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 7);
+
+  const saved = new Set<string>();
+  const contacted = new Set<string>();
+  const interested = new Set<string>();
+  const perDay = [0, 0, 0, 0, 0, 0, 0];
+
+  for (const t of tracked) {
+    for (const e of t.events) {
+      const at = new Date(e.at);
+      if (at < start || at >= end) continue;
+      perDay[(at.getDay() + 6) % 7] += 1;
+      if (e.type === 'guardado') saved.add(t.id);
+      if (isSequenceApproach(e)) contacted.add(t.id);
+      if (e.type === 'respondio' || (e.type === 'etapa' && (e.stage === 'respondio' || e.stage === 'reunion'))) interested.add(t.id);
+    }
+  }
+  return { start, saved: saved.size, contacted: contacted.size, interested: interested.size, perDay, todayIndex };
+}
