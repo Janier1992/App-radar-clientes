@@ -27,6 +27,7 @@ import {
   Layers, 
   Share2, 
   FileText,
+  Presentation,
   Info,
   HelpCircle
 } from 'lucide-react';
@@ -47,6 +48,9 @@ import { ContactStatusBar, QuickReplies } from '../outreach/QuickReplies';
 import { SolutionPicker } from '../outreach/SolutionPicker';
 import { SOLUTIONS, SolutionChoice, getSolutionUrl } from '../../services/solutions';
 import { ProposalModal } from '../outreach/ProposalModal';
+import { MeetingScriptModal } from '../outreach/MeetingScriptModal';
+import { MysteryClientCard } from '../outreach/MysteryClientCard';
+import { PlaceReviewsCard } from './PlaceReviewsCard';
 
 interface FichaNegocioProps {
   lead: BusinessLead;
@@ -89,6 +93,7 @@ export const FichaNegocio: React.FC<FichaNegocioProps> = ({
   const { messageFor, stepFor, waUrl, isBlockedLead, emailFor, mailUrls, seller, settings, cardUrl, withSolution, solutionOf, solutionChoice } = useOutreach();
   const [sheetBusy, setSheetBusy] = useState(false);
   const [proposalOpen, setProposalOpen] = useState(false);
+  const [meetingOpen, setMeetingOpen] = useState(false);
   const handleVisitSheet = async () => {
     setSheetBusy(true);
     try {
@@ -737,9 +742,21 @@ export const FichaNegocio: React.FC<FichaNegocioProps> = ({
             <FileText className="w-3.5 h-3.5 text-emerald-400" />
             Propuesta con precios (PDF)
           </button>
+          <button
+            type="button"
+            onClick={() => setMeetingOpen(true)}
+            title="Guion para la llamada o la visita, con preguntas y respuestas a objeciones"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
+          >
+            <Presentation className="w-3.5 h-3.5 text-emerald-400" />
+            Guion de reunión
+          </button>
         </div>
         <ContactStatusBar lead={lead} />
         <QuickReplies lead={lead} />
+        <MysteryClientCard lead={lead} onUpdateLead={onUpdateLead} onTrack={onTrack} />
+        <PlaceReviewsCard lead={lead} apiKey={googleCloudApiKey} onUpdateLead={onUpdateLead} />
+        {meetingOpen && <MeetingScriptModal lead={lead} onClose={() => setMeetingOpen(false)} />}
         {proposalOpen && <ProposalModal lead={lead} onClose={() => setProposalOpen(false)} />}
       </section>
 

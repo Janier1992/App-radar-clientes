@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Clock3, Info } from 'lucide-react';
 import { TrackedBusiness } from '../../types';
-import { BucketStat, RANGE_LABELS, RangeKey, computeSummary } from '../../services/outreachStats';
+import { BucketStat, RANGE_LABELS, RangeKey, WEEKDAY_SHORT, computeSummary, computeWeekProgress } from '../../services/outreachStats';
+import { useOutreach } from '../../services/outreachContext';
 
 const MIN_SAMPLE = 5; // por debajo de esto las tasas son ruido
 
@@ -44,6 +45,52 @@ const BucketTable: React.FC<{ title: string; rows: BucketStat[] }> = ({ title, r
   </div>
 );
 
+const GoalBar: React.FC<{ label: string; value: number; goal: number }> = ({ label, value, goal }) => {
+  const done = goal > 0 && value >= goal;
+  return (
+    <div className="space-y-1">
+      <div className="flex items-baseline justify-between text-xs">
+        <span className="text-slate-300">{label}</span>
+        <span className={done ? 'text-emerald-300 font-semibold' : 'text-slate-400'}>
+          {value} / {goal}
+        </span>
+      </div>
+      <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+        <div className={`h-full ${done ? 'bg-emerald-500' : 'bg-sky-500'}`} style={{ width: `${goal > 0 ? Math.min(100, Math.round((value / goal) * 100)) : 0}%` }} />
+      </div>
+    </div>
+  );
+};
+
+/** Objetivos de la semana (se cambian en Ajustes) y actividad de cada día, de lunes a domingo. */
+const WeekGoals: React.FC<{ tracked: TrackedBusiness[] }> = ({ tracked }) => {
+  const { settings } = useOutreach();
+  const week = useMemo(() => computeWeekProgress(tracked, new Date()), [tracked]);
+  const max = Math.max(1, ...week.perDay);
+  return (
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+      <div>
+        <h4 className="text-xs font-bold text-slate-100">Esta semana</h4>
+        <p className="text-[11px] text-slate-500">De lunes a domingo. Los objetivos se cambian en Ajustes.</p>
+      </div>
+      <div className="grid sm:grid-cols-3 gap-4">
+        <GoalBar label="Negocios guardados" value={week.saved} goal={settings.goalSaved} />
+        <GoalBar label="Negocios contactados" value={week.contacted} goal={settings.goalContacted} />
+        <GoalBar label="Interesados" value={week.interested} goal={settings.goalInterested} />
+      </div>
+      <div className="flex items-end gap-2 h-20" aria-label="Actividad de cada día">
+        {week.perDay.map((n, i) => (
+          <div key={i} className="flex-1 flex flex-col items-center justify-end gap-1 h-full">
+            <span className="text-[10px] text-slate-500">{n}</span>
+            <div className={`w-full rounded-sm ${i === week.todayIndex ? 'bg-emerald-500' : 'bg-slate-700'}`} style={{ height: `${Math.max(4, Math.round((n / max) * 100))}%` }} />
+            <span className={`text-[10px] ${i === week.todayIndex ? 'text-emerald-300 font-semibold' : 'text-slate-500'}`}>{WEEKDAY_SHORT[i]}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 /** Resumen de prospección calculado solo con el historial guardado en este navegador. */
 export const WeeklySummary: React.FC<{ tracked: TrackedBusiness[] }> = ({ tracked }) => {
   const [range, setRange] = useState<RangeKey>('7d');
@@ -75,6 +122,8 @@ export const WeeklySummary: React.FC<{ tracked: TrackedBusiness[] }> = ({ tracke
           ))}
         </div>
       </div>
+
+      <WeekGoals tracked={tracked} />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Kpi label="Mensajes enviados" value={data.messages} hint="Primer contacto y seguimientos" />

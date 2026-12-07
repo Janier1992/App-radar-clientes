@@ -28,6 +28,7 @@ export const ACTIVITY_LABELS: Record<ActivityType, string> = {
   etapa: 'Cambió de etapa',
   demo_agendada: 'Demo agendada',
   propuesta: 'Propuesta generada',
+  cliente_misterioso: 'Cliente misterioso',
 };
 
 export const CHANNEL_LABELS: Record<ApproachChannel, string> = {

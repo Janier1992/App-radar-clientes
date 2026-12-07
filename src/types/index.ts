@@ -56,6 +56,29 @@ export interface ProspectingDrafts {
 /** Solución que se le ofrece a un negocio. */
 export type SolutionId = 'reservasia' | 'tiendly';
 
+/** Prueba de «cliente misterioso»: se escribe como un cliente y se mide cuánto tardan en contestar. */
+export interface MysteryClient {
+  message: string;
+  startedAt?: string; // ISO: cuándo se abrió WhatsApp y empezó a contar
+  answeredAt?: string; // ISO: cuándo contestaron
+}
+
+export interface PlaceReview {
+  rating?: number;
+  text: string;
+  author?: string;
+  when?: string;
+}
+
+/** Datos de la ficha de Google (reseñas y horario), consultados a pedido porque cada consulta tiene costo. */
+export interface PlaceDetails {
+  fetchedAt: string;
+  reviews: PlaceReview[];
+  /** Cuántas reseñas se quejan de que no contestan o cuesta pedir cita. */
+  complaintCount: number;
+  weekdayDescriptions?: string[];
+}
+
 export interface BusinessLead {
   id: string;
   /** Solución elegida para este negocio (si falta, se usa la elección general de la búsqueda). */
@@ -100,6 +123,8 @@ export interface BusinessLead {
   auditError?: string; // Motivo por el que PageSpeed no pudo medir la web
   analysis?: GeminiAnalysis;
   drafts?: ProspectingDrafts;
+  mystery?: MysteryClient;
+  placeDetails?: PlaceDetails;
 }
 
 export interface SellerProfile {
@@ -212,7 +237,8 @@ export type ActivityType =
   | 'no_contactar' // pidió no recibir más mensajes
   | 'etapa' // cambió de etapa en el embudo
   | 'demo_agendada' // se programó una demo
-  | 'propuesta'; // se generó una propuesta comercial
+  | 'propuesta' // se generó una propuesta comercial
+  | 'cliente_misterioso'; // se hizo (o respondieron) la consulta de cliente misterioso
 
 export type ApproachChannel = 'whatsapp' | 'llamada' | 'correo' | 'presencial' | 'otro';
 

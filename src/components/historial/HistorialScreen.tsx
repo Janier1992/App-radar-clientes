@@ -27,6 +27,7 @@ import {
   FileSpreadsheet,
   FileText,
   Loader2,
+  Clock3,
 } from 'lucide-react';
 import {
   ActivityType,
@@ -85,6 +86,7 @@ const EVENT_ICONS: Record<ActivityType, React.ElementType> = {
   etapa: ArrowRight,
   demo_agendada: CalendarClock,
   propuesta: FileText,
+  cliente_misterioso: Clock3,
 };
 
 const formatDate = (iso: string) =>
