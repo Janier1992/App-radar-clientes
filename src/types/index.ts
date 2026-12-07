@@ -63,6 +63,21 @@ export interface MysteryClient {
   answeredAt?: string; // ISO: cuándo contestaron
 }
 
+/** Una de las tres aplicaciones que propone la IA para construirle al negocio. */
+export interface DemoAppIdea {
+  name: string;
+  whatItDoes: string;
+  whyThem: string; // con el dato concreto del negocio que lo demuestra
+  screens: string[];
+}
+
+export interface DemoAppsState {
+  ideas: DemoAppIdea[];
+  generatedAt: string;
+  /** Prompt ya montado para la idea elegida (se guarda para no volver a gastar IA). */
+  chosen?: { index: number; fictional: boolean; prompt: string; words: number; createdAt: string };
+}
+
 export interface PlaceReview {
   rating?: number;
   text: string;
@@ -124,6 +139,7 @@ export interface BusinessLead {
   analysis?: GeminiAnalysis;
   drafts?: ProspectingDrafts;
   mystery?: MysteryClient;
+  demoApps?: DemoAppsState;
   placeDetails?: PlaceDetails;
 }
 
