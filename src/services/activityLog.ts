@@ -1,4 +1,4 @@
-import { withoutGoogleContent } from './reputation';
+import { repos } from '../repositories';
 import {
   ActivityEvent,
   ActivityType,
@@ -8,8 +8,6 @@ import {
   TrackedBusiness,
 } from '../types';
 
-const BUSINESSES_KEY = 'radar_activity_log';
-const SEARCHES_KEY = 'radar_search_log';
 const MAX_BUSINESSES = 300;
 const MAX_EVENTS_PER_BUSINESS = 60;
 const MAX_SEARCHES = 200;
@@ -43,32 +41,10 @@ export const CHANNEL_LABELS: Record<ApproachChannel, string> = {
 
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-function load<T>(key: string): T[] {
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed as T[];
-    }
-  } catch (e) {
-    console.warn(`No se pudo leer ${key} de localStorage:`, e);
-  }
-  return [];
-}
-
-function save(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch (e) {
-    console.warn(`No se pudo guardar ${key} en localStorage:`, e);
-  }
-}
-
-export const loadTrackedBusinesses = () =>
-  load<TrackedBusiness>(BUSINESSES_KEY).map((t) => (t?.lead ? { ...t, lead: withoutGoogleContent(t.lead) } : t));
-export const saveTrackedBusinesses = (list: TrackedBusiness[]) => save(BUSINESSES_KEY, list);
-export const loadSearchLog = () => load<SearchLogEntry>(SEARCHES_KEY);
-export const saveSearchLog = (list: SearchLogEntry[]) => save(SEARCHES_KEY, list);
+export const loadTrackedBusinesses = () => repos().tracked.load();
+export const saveTrackedBusinesses = (list: TrackedBusiness[]) => repos().tracked.save(list);
+export const loadSearchLog = () => repos().searches.load();
+export const saveSearchLog = (list: SearchLogEntry[]) => repos().searches.save(list);
 
 /** Registra un evento de un negocio (lo crea en el historial si es la primera vez que se ve). */
 export function addBusinessEvent(

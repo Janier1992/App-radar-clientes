@@ -1,6 +1,7 @@
+import { readString, writeString } from './storage';
+import { STORAGE_KEYS } from './storageKeys';
 import { QueueItem } from './outreachPlan';
 
-const STATE_KEY = 'radar_notify_state';
 
 export const notificationsSupported = () => typeof window !== 'undefined' && 'Notification' in window;
 export const notificationPermission = (): NotificationPermission | 'unsupported' =>
@@ -64,12 +65,9 @@ export async function notifyIfDue(queue: QueueItem[], now: Date = new Date()): P
   const counts = countPending(queue);
   if (counts.total === 0) return false;
   const signature = `${now.toLocaleDateString('en-CA')}|${counts.demos}-${counts.responded}-${counts.followUps}`;
-  try {
-    if (localStorage.getItem(STATE_KEY) === signature) return false;
-    localStorage.setItem(STATE_KEY, signature);
-  } catch {
-    /* sin almacenamiento: puede repetirse el aviso */
-  }
+  // Sin almacenamiento disponible, el aviso puede repetirse.
+  if (readString(STORAGE_KEYS.notifyState) === signature) return false;
+  writeString(STORAGE_KEYS.notifyState, signature);
   await show('Radar de Clientes', describePending(counts));
   return true;
 }

@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import { readJson, writeJson } from '../../services/storage';
+import { STORAGE_KEYS } from '../../services/storageKeys';
 import { Ban, BellRing, Mail, CalendarClock, Check, ChevronDown, ChevronUp, MessageSquare, Send, Clock3, Eye } from 'lucide-react';
 import { ActivityType, BusinessLead, TrackedBusiness } from '../../types';
 import { useOutreach } from '../../services/outreachContext';
@@ -14,16 +16,11 @@ interface Props {
   onOpenFicha: (lead: BusinessLead) => void;
 }
 
-const SNOOZE_KEY = 'radar_queue_snooze';
 
 /** «Pospuestos hoy»: se guardan por fecha en el navegador y caducan solos al día siguiente. */
 function loadSnoozed(today: string): string[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(SNOOZE_KEY) || '{}');
-    return raw.date === today && Array.isArray(raw.ids) ? raw.ids : [];
-  } catch {
-    return [];
-  }
+  const raw = readJson<{ date?: string; ids?: string[] }>(STORAGE_KEYS.queueSnooze, {});
+  return raw.date === today && Array.isArray(raw.ids) ? raw.ids : [];
 }
 
 const KIND_STYLES: Record<QueueItem['kind'], string> = {
@@ -55,11 +52,7 @@ export const ContactTodayPanel: React.FC<Props> = ({ leads, tracked, onTrack, on
   const snooze = (id: string) => {
     const next = [...snoozed, id];
     setSnoozed(next);
-    try {
-      localStorage.setItem(SNOOZE_KEY, JSON.stringify({ date: today, ids: next }));
-    } catch {
-      /* sin almacenamiento: solo se oculta en esta sesión */
-    }
+    writeJson(STORAGE_KEYS.queueSnooze, { date: today, ids: next }); // sin almacenamiento, solo se oculta en esta sesión
   };
 
   if (queue.length === 0 && doneToday === 0) return null;

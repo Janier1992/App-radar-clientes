@@ -1,3 +1,4 @@
+import { repos } from '../repositories';
 /** Qué enlaces se comparten: el de la aplicación y el del video (`ambos`), solo la aplicación o solo el video. */
 export type ShareLinks = 'ambos' | 'app' | 'video';
 
@@ -72,24 +73,8 @@ export const DEFAULT_OUTREACH_SETTINGS: OutreachSettings = {
   useEmojis: true,
 };
 
-const KEY = 'radar_outreach_settings';
-
-export function loadOutreachSettings(): OutreachSettings {
-  try {
-    const stored = JSON.parse(localStorage.getItem(KEY) || '{}');
-    return { ...DEFAULT_OUTREACH_SETTINGS, ...(stored && typeof stored === 'object' ? stored : {}) };
-  } catch {
-    return DEFAULT_OUTREACH_SETTINGS;
-  }
-}
-
-export function saveOutreachSettings(settings: OutreachSettings) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(settings));
-  } catch (e) {
-    console.warn('No se pudieron guardar los ajustes de mensajes:', e);
-  }
-}
+export const loadOutreachSettings = (): OutreachSettings => repos().outreachSettings.load();
+export const saveOutreachSettings = (settings: OutreachSettings) => repos().outreachSettings.save(settings);
 
 // Copia activa que leen los generadores de mensajes; App la actualiza cada vez que cambian los ajustes.
 let active: OutreachSettings = DEFAULT_OUTREACH_SETTINGS;

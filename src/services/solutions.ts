@@ -1,3 +1,5 @@
+import { readString, writeString } from './storage';
+import { STORAGE_KEYS } from './storageKeys';
 import { BusinessLead, SolutionId } from '../types';
 import { RESERVASIA_APP_URL } from './outreachMessage';
 import { getOutreachSettings, getTiendlyUrl } from './outreachSettings';
@@ -68,19 +70,11 @@ export function getSolutionUrl(id: SolutionId): string {
 
 export const solutionOfLead = (lead: BusinessLead): SolutionId => lead.solutionId ?? 'reservasia';
 
-const KEY = 'radar_solution_choice';
+
 export function loadSolutionChoice(): SolutionChoice {
-  try {
-    const v = localStorage.getItem(KEY);
-    return v === 'reservasia' || v === 'tiendly' || v === 'reputacion' ? v : 'auto';
-  } catch {
-    return 'auto';
-  }
+  const v = readString(STORAGE_KEYS.solutionChoice);
+  return v === 'reservasia' || v === 'tiendly' || v === 'reputacion' ? v : 'auto';
 }
 export function saveSolutionChoice(choice: SolutionChoice) {
-  try {
-    localStorage.setItem(KEY, choice);
-  } catch {
-    /* sin almacenamiento */
-  }
+  writeString(STORAGE_KEYS.solutionChoice, choice);
 }

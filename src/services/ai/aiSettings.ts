@@ -1,4 +1,5 @@
 import { readJson, writeJson } from '../storage';
+import { STORAGE_KEYS } from '../storageKeys';
 
 export type AiProvider = 'gemini' | 'openrouter';
 
@@ -19,7 +20,7 @@ export const RECOMMENDED_MODELS: Record<AiProvider, string[]> = {
   openrouter: ['anthropic/claude-haiku-5.5'],
 };
 
-const KEY = 'radar.ai.v1';
+const KEY = STORAGE_KEYS.aiSettings;
 const DEFAULTS: AiSettings = { provider: 'gemini', geminiKey: '', openrouterKey: '', geminiModel: DEFAULT_MODELS.gemini, openrouterModel: DEFAULT_MODELS.openrouter };
 
 /** La clave de Gemini del archivo .env (build) sigue valiendo si no se ha pegado ninguna en Ajustes. */

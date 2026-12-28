@@ -1,3 +1,4 @@
+import { repos } from '../repositories';
 import { BusinessLead, SellerProfile } from '../types';
 import { applyOutreachSettings, getOutreachSettings, getReservasVideoUrl, linkBlock } from './outreachSettings';
 import { composeTiendlyMessage } from './tiendlyMessage';
@@ -50,13 +51,8 @@ const DEFAULT_SELLER: SellerProfile = {
 
 /** Lee el perfil guardado en Ajustes para que los botones de las listas no necesiten recibirlo por props. */
 export function loadSellerProfile(): SellerProfile {
-  try {
-    const stored = localStorage.getItem('radar_seller_profile');
-    if (stored) return { ...DEFAULT_SELLER, ...JSON.parse(stored) };
-  } catch {
-    /* sin perfil guardado: se usan los valores por defecto */
-  }
-  return DEFAULT_SELLER;
+  const stored = repos().sellerProfile.load();
+  return stored ? { ...DEFAULT_SELLER, ...stored } : DEFAULT_SELLER;
 }
 
 export type Sector = 'salud' | 'vehiculos' | 'gastronomia' | 'formacion' | 'belleza' | 'general';

@@ -770,7 +770,7 @@ export const AjustesScreen: React.FC<AjustesScreenProps> = ({
                   Clave de Google Cloud (Places & PageSpeed)
                 </h2>
                 <p className="text-xs text-slate-400">
-                  Tu clave se guarda exclusivamente en este navegador (localStorage) y nunca se envía a servidores de terceros.
+                  Tu clave se guarda exclusivamente en este navegador y nunca se envía a servidores de terceros.
                 </p>
               </div>
             </div>

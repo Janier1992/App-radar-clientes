@@ -142,6 +142,11 @@ La app corre **100 % en el navegador**, sin backend propio.
 
 ---
 
+## 🧱 Arquitectura y pruebas
+
+* Capa de almacenamiento y repositorios (`src/repositories/`), eventos de dominio (`src/domain/`) y capa de IA (`src/services/ai/`): ver [docs/arquitectura-backend.md](docs/arquitectura-backend.md) (sección *Estado de la Fase 0*).
+* `npm test` ejecuta las pruebas; `npm run check` corre tipos, pruebas y compilación. Lo mismo corre en cada pull request (`.github/workflows/ci.yml`).
+
 ## 📚 Documentación
 
 - [Validación del documento «Buscador de negocios»](docs/validacion-system-prompt.md): qué se integró, qué no y por qué.

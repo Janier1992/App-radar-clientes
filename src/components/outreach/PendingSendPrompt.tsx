@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { readJson, removeKey, writeJson } from '../../services/storage';
+import { STORAGE_KEYS } from '../../services/storageKeys';
 import { Check, MessageSquare, X } from 'lucide-react';
 import { BusinessLead, TrackedBusiness } from '../../types';
 import { STEP_LABELS, STEP_WAIT_DAYS, OUTREACH_STEPS } from '../../services/outreachMessage';
 import { suggestedStep } from '../../services/outreachPlan';
 
-const PENDING_KEY = 'radar_pending_send';
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
 const EVENT_NAME = 'radar:pending-send';
 
@@ -17,27 +18,18 @@ interface Pending {
 
 /** Se llama al tocar un botón de WhatsApp: deja pendiente la pregunta «¿lo enviaste?» para cuando se vuelva a la app. */
 export function markPendingSend(lead: BusinessLead, opts?: { reply?: string; channel?: 'correo' }) {
-  try {
-    localStorage.setItem(PENDING_KEY, JSON.stringify({ lead, at: Date.now(), reply: opts?.reply, channel: opts?.channel } satisfies Pending));
-  } catch {
-    /* sin almacenamiento: no hay confirmación rápida */
-  }
+  writeJson(STORAGE_KEYS.pendingSend, { lead, at: Date.now(), reply: opts?.reply, channel: opts?.channel } satisfies Pending); // sin almacenamiento no hay confirmación rápida
   window.dispatchEvent(new Event(EVENT_NAME));
 }
 
 function readPending(): Pending | null {
-  try {
-    const raw = localStorage.getItem(PENDING_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Pending;
-    if (!parsed?.lead?.id || Date.now() - parsed.at > MAX_AGE_MS) {
-      localStorage.removeItem(PENDING_KEY);
-      return null;
-    }
-    return parsed;
-  } catch {
+  const parsed = readJson<Pending | null>(STORAGE_KEYS.pendingSend, null);
+  if (!parsed) return null;
+  if (!parsed.lead?.id || Date.now() - parsed.at > MAX_AGE_MS) {
+    removeKey(STORAGE_KEYS.pendingSend);
     return null;
   }
+  return parsed;
 }
 
 /** Quita la pregunta pendiente de un negocio (por ejemplo, si acaba de marcarse «no contactar»). */
@@ -48,13 +40,7 @@ export function clearPendingSend(leadId: string) {
   }
 }
 
-const clearPending = () => {
-  try {
-    localStorage.removeItem(PENDING_KEY);
-  } catch {
-    /* nada que limpiar */
-  }
-};
+const clearPending = () => removeKey(STORAGE_KEYS.pendingSend);
 
 interface Props {
   tracked: TrackedBusiness[];

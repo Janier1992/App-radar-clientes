@@ -1,3 +1,5 @@
+import { readString, writeString } from './storage';
+import { STORAGE_KEYS } from './storageKeys';
 import { withoutGoogleContent } from './reputation';
 import { AppQuotaSettings, BusinessLead, SearchLogEntry, SellerProfile, TrackedBusiness } from '../types';
 import { BlockedEntry } from './doNotContact';
@@ -37,25 +39,13 @@ export interface BackupFile {
 export type RestoreMode = 'merge' | 'replace';
 
 // ------------------------------------------------------------------ marcas de tiempo del respaldo
-const LAST_KEY = 'radar_last_backup_at';
-const FIRST_KEY = 'radar_first_seen_at';
-const SNOOZE_KEY = 'radar_backup_snooze_until';
+const LAST_KEY = STORAGE_KEYS.lastBackupAt;
+const FIRST_KEY = STORAGE_KEYS.firstSeenAt;
+const SNOOZE_KEY = STORAGE_KEYS.backupSnoozeUntil;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const read = (key: string) => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-const write = (key: string, value: string) => {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* sin almacenamiento disponible */
-  }
-};
+const read = readString;
+const write = writeString;
 
 export const getLastBackupAt = () => read(LAST_KEY);
 export const markBackupDone = () => write(LAST_KEY, new Date().toISOString());
