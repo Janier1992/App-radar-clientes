@@ -34,7 +34,7 @@ const toUtcStamp = (d: Date) =>
 
 const endOf = (plan: DemoPlan) => new Date(new Date(plan.startISO).getTime() + plan.minutes * 60_000);
 
-const solutionName = (lead: BusinessLead) => (lead.solutionId === 'tiendly' ? 'Tiendly' : 'ReservasIA');
+const solutionName = (lead: BusinessLead) => (lead.solutionId === 'tiendly' ? 'Tiendly' : lead.solutionId === 'reputacion' ? 'Reputación Google' : 'ReservasIA');
 export const demoTitle = (lead: BusinessLead) => `Demo ${solutionName(lead)} · ${lead.name}`;
 
 export function demoDetails(lead: BusinessLead, seller: SellerProfile, plan: DemoPlan): string {

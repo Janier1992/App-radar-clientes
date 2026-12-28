@@ -12,7 +12,7 @@ interface Props {
   hint?: string;
 }
 
-/** Selector de la solución que se le quiere ofrecer al negocio o nicho (ReservasIA, Tiendly o automático según el rubro). */
+/** Selector de la solución que se le quiere ofrecer al negocio o nicho (ReservasIA, Tiendly, Reputación Google o automático según el rubro). */
 export const SolutionPicker: React.FC<Props> = ({ value, onChange, lead, label = 'Solución a ofrecer', hint }) => {
   const info = value === 'auto' ? (lead ? SOLUTIONS[autoSolution(lead)] : null) : SOLUTIONS[value];
   return (

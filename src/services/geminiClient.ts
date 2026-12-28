@@ -1,22 +1,24 @@
 import { GoogleGenAI, Type } from '@google/genai';
+import { keyOf, loadAiSettings, modelOf } from './ai/aiSettings';
 import { BusinessLead, GeminiAnalysis, PageSpeedAudit, SellerProfile } from '../types';
 
-const MODEL = 'gemini-2.5-flash';
+// La clave y el modelo salen de Ajustes (con la clave del .env como respaldo). El cliente se recrea si cambian.
+let cachedClient: GoogleGenAI | null = null;
+let cachedKey = '';
 
-let cachedClient: GoogleGenAI | null | undefined;
-
-function getApiKey(): string {
-  return (typeof process !== 'undefined' ? process.env.GEMINI_API_KEY : '') || '';
-}
+const geminiKey = () => keyOf(loadAiSettings(), 'gemini');
+const modelName = () => modelOf(loadAiSettings(), 'gemini');
 
 export function isGeminiConfigured(): boolean {
-  return getApiKey().trim().length > 0;
+  return geminiKey().length > 0;
 }
 
 function getClient(): GoogleGenAI | null {
-  if (cachedClient !== undefined) return cachedClient;
-  const apiKey = getApiKey().trim();
-  cachedClient = apiKey ? new GoogleGenAI({ apiKey }) : null;
+  const apiKey = geminiKey();
+  if (apiKey !== cachedKey) {
+    cachedKey = apiKey;
+    cachedClient = apiKey ? new GoogleGenAI({ apiKey }) : null;
+  }
   return cachedClient;
 }
 
@@ -123,7 +125,7 @@ export async function generateGeminiAnalysis(
   if (hasWebsite) {
     try {
       const response = await client.models.generateContent({
-        model: MODEL,
+        model: modelName(),
         contents: prompt,
         config: {
           responseMimeType: 'application/json',
@@ -141,7 +143,7 @@ export async function generateGeminiAnalysis(
   // Segundo intento (o único, si no hay web propia): solo razonamiento + JSON estructurado.
   try {
     const response = await client.models.generateContent({
-      model: MODEL,
+      model: modelName(),
       contents: prompt,
       config: {
         responseMimeType: 'application/json',
@@ -192,7 +194,7 @@ export async function findBusinessEmail(lead: BusinessLead): Promise<string | nu
 
   try {
     const response = await client.models.generateContent({
-      model: MODEL,
+      model: modelName(),
       contents: prompt,
       config: { tools: hasWebsite ? [{ urlContext: {} }] : [{ googleSearch: {} }] },
     });

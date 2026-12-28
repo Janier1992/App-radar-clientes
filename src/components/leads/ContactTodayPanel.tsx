@@ -36,7 +36,7 @@ const KIND_STYLES: Record<QueueItem['kind'], string> = {
 };
 
 export const ContactTodayPanel: React.FC<Props> = ({ leads, tracked, onTrack, onOpenFicha }) => {
-  const { waUrl, replyUrl, mailUrls, demoReminderUrl, blocked, actions } = useOutreach();
+  const { waUrl, replyUrl, mailUrls, demoReminderUrl, blocked, actions, solutionChoice } = useOutreach();
   const now = new Date();
   const today = now.toLocaleDateString('en-CA');
   const [snoozed, setSnoozed] = useState<string[]>(() => loadSnoozed(today));
@@ -44,8 +44,8 @@ export const ContactTodayPanel: React.FC<Props> = ({ leads, tracked, onTrack, on
   const [showAll, setShowAll] = useState(false);
 
   const queue = useMemo(
-    () => buildContactQueue(leads, tracked, new Date(), new Set(snoozed), blocked),
-    [leads, tracked, snoozed, blocked]
+    () => buildContactQueue(leads, tracked, new Date(), new Set(snoozed), blocked, solutionChoice),
+    [leads, tracked, snoozed, blocked, solutionChoice]
   );
   const doneToday = sentToday(tracked, now);
   const remaining = Math.max(0, DAILY_LIMIT - doneToday);

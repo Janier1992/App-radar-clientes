@@ -11,6 +11,7 @@ import { OutreachActions, OutreachProvider } from './services/outreachContext';
 import { BackupReminder } from './components/outreach/BackupReminder';
 import { AppData, BackupFile, RestoreMode, applyBackup, ensureFirstSeen, requestPersistentStorage } from './services/backup';
 import { buildContactQueue } from './services/outreachPlan';
+import { withoutGoogleContent } from './services/reputation';
 import { notifyIfDue } from './services/notifications';
 import { PendingSendPrompt, clearPendingSend, markPendingSend } from './components/outreach/PendingSendPrompt';
 import { STEP_LABELS, toneForLead } from './services/outreachMessage';
@@ -67,7 +68,7 @@ export default function App() {
   const [savedLeads, setSavedLeads] = useState<BusinessLead[]>(() => {
     try {
       const stored = localStorage.getItem('radar_saved_leads');
-      if (stored) return JSON.parse(stored);
+      if (stored) return (JSON.parse(stored) as BusinessLead[]).map(withoutGoogleContent);
     } catch (e) {
       console.warn('Error al leer leads de localStorage:', e);
     }
@@ -183,6 +184,9 @@ export default function App() {
     requestPersistentStorage();
   }, []);
 
+  const countPlacesCall = () =>
+    setQuotaSettings((prev) => ({ ...prev, monthlyPlacesCallsCount: prev.monthlyPlacesCallsCount + 1 }));
+
   const appData: AppData = {
     leads: savedLeads,
     tracked: trackedBusinesses,
@@ -194,13 +198,13 @@ export default function App() {
   };
 
   // Avisos del navegador: demos próximas, respondidos y seguimientos vencidos (solo si la app sigue abierta)
-  const latest = useRef({ leads: savedLeads, tracked: trackedBusinesses, blocked });
-  latest.current = { leads: savedLeads, tracked: trackedBusinesses, blocked };
+  const latest = useRef({ leads: savedLeads, tracked: trackedBusinesses, blocked, solutionChoice });
+  latest.current = { leads: savedLeads, tracked: trackedBusinesses, blocked, solutionChoice };
   useEffect(() => {
     if (!outreachSettings.notificationsEnabled) return;
     const check = () => {
-      const { leads, tracked, blocked: blockedList } = latest.current;
-      notifyIfDue(buildContactQueue(leads, tracked, new Date(), new Set(), blockedList)).catch(() => undefined);
+      const { leads, tracked, blocked: blockedList, solutionChoice: choice } = latest.current;
+      notifyIfDue(buildContactQueue(leads, tracked, new Date(), new Set(), blockedList, choice)).catch(() => undefined);
     };
     check();
     const timer = window.setInterval(check, 10 * 60 * 1000);
@@ -424,6 +428,7 @@ export default function App() {
             onTrack={trackActivity}
             onBack={() => setActiveScreen('buscar')}
             googleCloudApiKey={quotaSettings.googleCloudApiKey}
+            onIncrementQuota={countPlacesCall}
           />
         ) : (
           <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-8 sm:p-12 text-center max-w-xl mx-auto space-y-4">

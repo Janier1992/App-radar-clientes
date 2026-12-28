@@ -44,6 +44,7 @@ import { getMockResultsForNiche } from '../../services/mockNicheDirectory';
 import { isContaminatedBusiness } from '../../services/nicheClassifier';
 import { buildWhatsAppDirectUrl } from '../../services/phoneUtils';
 import { useOutreach } from '../../services/outreachContext';
+import { reputationScore } from '../../services/reputation';
 import { findEmailsForLeads } from '../../services/emailFinder';
 import { isGeminiConfigured } from '../../services/geminiClient';
 
@@ -97,6 +98,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
   const [hasSearched, setHasSearched] = useState(false);
   const [results, setResults] = useState<BusinessLead[]>([]);
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+  const [sortMode, setSortMode] = useState<'google' | 'oportunidad'>('google');
   const [selectedLeadIds, setSelectedLeadIds] = useState<Set<string>>(new Set());
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
   const [apiNotice, setApiNotice] = useState<GooglePlacesErrorDetails | null>(null);
@@ -263,7 +265,9 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
   };
 
   // Filtrado de resultados en cliente
-  const filteredResults = results.filter((lead) => {
+  const byReputation = solutionChoice === 'reputacion';
+  const scoreOf = (lead: BusinessLead) => (byReputation ? reputationScore(lead).score : lead.opportunityScore);
+  const matchingResults = results.filter((lead) => {
     // Protección estricta de precisión: descartar negocios incompatibles con el nicho actual
     if (isContaminatedBusiness(niche, lead.name, lead.primaryTypeDisplayName, lead.types)) {
       return false;
@@ -286,6 +290,13 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
     }
     return true;
   });
+  // Al ofrecer Reputación Google van primero los que más la necesitan. Si no, «Orden de Google» respeta el orden en que llegaron
+  // y «Más oportunidad» pone arriba al que más puntúa (desempate: más reseñas).
+  const filteredResults = byReputation
+    ? [...matchingResults].sort((a, b) => scoreOf(b) - scoreOf(a))
+    : sortMode === 'oportunidad'
+    ? [...matchingResults].sort((a, b) => b.opportunityScore - a.opportunityScore || (b.userRatingCount || 0) - (a.userRatingCount || 0))
+    : matchingResults;
 
   // Manejo de selección múltiple
   const handleToggleSelectAll = () => {
@@ -643,6 +654,20 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                 </button>
               )}
 
+              <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5" role="group" aria-label="Orden de los resultados">
+                {([['google', 'Orden de Google'], ['oportunidad', 'Más oportunidad']] as const).map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setSortMode(mode)}
+                    aria-pressed={sortMode === mode}
+                    className={`px-2 py-1.5 rounded-md text-xs cursor-pointer ${sortMode === mode ? 'bg-slate-800 text-slate-100 font-semibold' : 'text-slate-400 hover:text-slate-200'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
               {/* Selector de vista: Tarjetas o Tabla */}
               <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5">
                 <button
@@ -738,18 +763,18 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                         {/* Oportunidad Badge */}
                         <div className="shrink-0 flex flex-col items-end">
                           <span className="text-[10px] uppercase font-semibold text-slate-400">
-                            Oportunidad
+                            {byReputation ? 'Reputación' : 'Oportunidad'}
                           </span>
                           <span
                             className={`text-sm font-extrabold font-mono px-2 py-0.5 rounded-md ${
-                              lead.opportunityScore >= 70
+                              scoreOf(lead) >= 70
                                 ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                                : lead.opportunityScore >= 45
+                                : scoreOf(lead) >= 45
                                 ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
                                 : 'bg-slate-800 text-slate-300 border border-slate-700'
                             }`}
                           >
-                            {lead.opportunityScore}/100
+                            {scoreOf(lead)}/100
                           </span>
                         </div>
                       </div>
@@ -892,7 +917,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                       <th className="p-3">Correo</th>
                       <th className="p-3">Presencia Web</th>
                       <th className="p-3 text-center">Valoración</th>
-                      <th className="p-3 text-center">Oportunidad</th>
+                      <th className="p-3 text-center">{byReputation ? 'Reputación' : 'Oportunidad'}</th>
                       <th className="p-3 text-right">Acción</th>
                     </tr>
                   </thead>
@@ -997,14 +1022,14 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                           <td className="p-3 text-center">
                             <span
                               className={`font-mono font-bold px-2 py-0.5 rounded-sm ${
-                                lead.opportunityScore >= 70
+                                scoreOf(lead) >= 70
                                   ? 'text-emerald-400 bg-emerald-500/10'
-                                  : lead.opportunityScore >= 45
+                                  : scoreOf(lead) >= 45
                                   ? 'text-amber-400 bg-amber-500/10'
                                   : 'text-slate-400 bg-slate-800'
                               }`}
                             >
-                              {lead.opportunityScore}
+                              {scoreOf(lead)}
                             </span>
                           </td>
                           <td className="p-3 text-right">

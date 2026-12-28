@@ -24,6 +24,7 @@ import {
 import { AppQuotaSettings, SellerProfile, BusinessLead } from '../../types';
 import { testGooglePlacesConnection, GooglePlacesErrorDetails } from '../../services/googlePlacesClient';
 import { isGeminiConfigured } from '../../services/geminiClient';
+import { AiProviderCard } from './AiProviderCard';
 import { loadSearchLog, loadTrackedBusinesses } from '../../services/activityLog';
 import { useOutreach } from '../../services/outreachContext';
 import { qrDataUrl } from '../../services/qr';
@@ -354,6 +355,14 @@ const PricesCard: React.FC<{ settings: OutreachSettings; onChange: (s: OutreachS
         <label className="block space-y-1">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">ReservasIA: mensualidad</span>
           <input className={field} value={settings.priceReservasMonthly} onChange={(e) => set('priceReservasMonthly', e.target.value)} placeholder="$ … COP / mes" />
+        </label>
+        <label className="block space-y-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Reputación Google: puesta al día (pago único)</span>
+          <input className={field} value={settings.priceReputationSetup} onChange={(e) => set('priceReputationSetup', e.target.value)} placeholder="$ … COP" />
+        </label>
+        <label className="block space-y-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Reputación Google: gestión mensual</span>
+          <input className={field} value={settings.priceReputationMonthly} onChange={(e) => set('priceReputationMonthly', e.target.value)} placeholder="$ … COP / mes" />
         </label>
       </div>
       <label className="block space-y-1">
@@ -922,6 +931,8 @@ export const AjustesScreen: React.FC<AjustesScreenProps> = ({
           </div>
         </div>
 
+        <AiProviderCard />
+
         {/* BLOQUE 3: PERFIL DE VENDEDOR COMERCIAL */}
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 shadow-xl space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800">
@@ -946,7 +957,7 @@ export const AjustesScreen: React.FC<AjustesScreenProps> = ({
           ) : (
             <div className="flex items-center gap-2 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
               <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-              <span>Gemini no está configurado (falta <code className="bg-slate-900 px-1 rounded">GEMINI_API_KEY</code> en tu archivo .env). Se están usando análisis y guiones simulados en su lugar.</span>
+              <span>Gemini no está configurado (pega tu clave en la tarjeta «Inteligencia artificial» de arriba). Se están usando análisis y guiones simulados en su lugar.</span>
             </div>
           )}
 

@@ -5,6 +5,8 @@ import { BlockedEntry, isBlocked, normalizePhone } from './doNotContact';
 import { isEmail } from './digitalCard';
 import type { QuickReplyId } from './quickReplies';
 import { isSequenceApproach } from './outreachStats';
+import { reputationScore } from './reputation';
+import { SolutionChoice, resolveSolution } from './solutions';
 
 /** Tope diario recomendado para cuidar el número de WhatsApp y no parecer spam. */
 export const DAILY_LIMIT = 20;
@@ -77,7 +79,8 @@ export function buildContactQueue(
   tracked: TrackedBusiness[],
   now: Date,
   snoozedToday: Set<string> = new Set(),
-  blocked: BlockedEntry[] = []
+  blocked: BlockedEntry[] = [],
+  solutionChoice: SolutionChoice = 'auto'
 ): QueueItem[] {
   const today = dateKey(now);
   const savedById = new Map(leads.map((l) => [l.id, l]));
@@ -201,7 +204,10 @@ export function buildContactQueue(
 
   // 3) Primer contacto para los leads guardados que nunca recibieron mensaje
   const seenPhones = new Set<string>();
-  for (const lead of [...leads].sort((a, b) => (b.opportunityScore ?? 0) - (a.opportunityScore ?? 0))) {
+  // A quien se le ofrece Reputación Google se le ordena por ese puntaje; al resto, por oportunidad digital.
+  const isReputation = (lead: BusinessLead) => resolveSolution(lead, solutionChoice) === 'reputacion';
+  const priorityScore = (lead: BusinessLead) => (isReputation(lead) ? reputationScore(lead).score : lead.opportunityScore ?? 0);
+  for (const lead of [...leads].sort((a, b) => priorityScore(b) - priorityScore(a))) {
     if (items.has(lead.id) || skip(lead)) continue;
     const channel = channelOf(lead);
     if (!['nuevo', 'analizado'].includes(lead.pipelineStatus) || !channel) continue;
@@ -216,8 +222,8 @@ export function buildContactQueue(
       lead,
       step: 'primer_contacto',
       title: 'Primer contacto',
-      detail: typeof lead.opportunityScore === 'number' ? `Oportunidad ${lead.opportunityScore}/100` : 'Aún no le has escrito',
-      priority: 30 + (100 - (lead.opportunityScore ?? 0)),
+      detail: isReputation(lead) ? `Reputación ${priorityScore(lead)}/100` : typeof lead.opportunityScore === 'number' ? `Oportunidad ${lead.opportunityScore}/100` : 'Aún no le has escrito',
+      priority: 30 + (100 - priorityScore(lead)),
     });
   }
 

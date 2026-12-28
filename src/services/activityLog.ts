@@ -1,3 +1,4 @@
+import { withoutGoogleContent } from './reputation';
 import {
   ActivityEvent,
   ActivityType,
@@ -27,6 +28,7 @@ export const ACTIVITY_LABELS: Record<ActivityType, string> = {
   no_contactar: 'Marcado como «no contactar»',
   etapa: 'Cambió de etapa',
   demo_agendada: 'Demo agendada',
+  diagnostico: 'Diagnóstico de reputación generado',
   propuesta: 'Propuesta generada',
   cliente_misterioso: 'Cliente misterioso',
 };
@@ -62,7 +64,8 @@ function save(key: string, value: unknown) {
   }
 }
 
-export const loadTrackedBusinesses = () => load<TrackedBusiness>(BUSINESSES_KEY);
+export const loadTrackedBusinesses = () =>
+  load<TrackedBusiness>(BUSINESSES_KEY).map((t) => (t?.lead ? { ...t, lead: withoutGoogleContent(t.lead) } : t));
 export const saveTrackedBusinesses = (list: TrackedBusiness[]) => save(BUSINESSES_KEY, list);
 export const loadSearchLog = () => load<SearchLogEntry>(SEARCHES_KEY);
 export const saveSearchLog = (list: SearchLogEntry[]) => save(SEARCHES_KEY, list);

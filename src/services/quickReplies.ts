@@ -2,6 +2,7 @@ import { BusinessLead, SellerProfile } from '../types';
 import { getReservasIaUrl } from './outreachMessage';
 import { applyOutreachSettings, getReservasVideoUrl, linkBlock } from './outreachSettings';
 import { tiendlyQuickReply } from './tiendlyMessage';
+import { reputationQuickReply } from './reputationMessage';
 
 export type QuickReplyId = 'agendar_demo' | 'precio' | 'consultar' | 'ya_tengo_web' | 'mas_info' | 'no_ahora' | 'no_interesa';
 
@@ -38,6 +39,10 @@ function composeQuickReply(id: QuickReplyId, lead: BusinessLead, seller: SellerP
   if (lead.solutionId === 'tiendly') {
     const t = tiendlyQuickReply(id, lead);
     if (t) return t;
+  }
+  if (lead.solutionId === 'reputacion') {
+    const r = reputationQuickReply(id, lead);
+    if (r) return r;
   }
   const name = lead.name;
   const sender = senderName(seller);
