@@ -97,6 +97,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
   const [hasSearched, setHasSearched] = useState(false);
   const [results, setResults] = useState<BusinessLead[]>([]);
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+  const [sortMode, setSortMode] = useState<'google' | 'oportunidad'>('google');
   const [selectedLeadIds, setSelectedLeadIds] = useState<Set<string>>(new Set());
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
   const [apiNotice, setApiNotice] = useState<GooglePlacesErrorDetails | null>(null);
@@ -286,6 +287,10 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
     }
     return true;
   });
+  // «Orden de Google» respeta el orden en que llegaron; «Más oportunidad» pone arriba al que más puntúa (desempate: más reseñas).
+  if (sortMode === 'oportunidad') {
+    filteredResults.sort((a, b) => b.opportunityScore - a.opportunityScore || (b.userRatingCount || 0) - (a.userRatingCount || 0));
+  }
 
   // Manejo de selección múltiple
   const handleToggleSelectAll = () => {
@@ -642,6 +647,20 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                   <span>Guardar seleccionados en mis leads</span>
                 </button>
               )}
+
+              <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5" role="group" aria-label="Orden de los resultados">
+                {([['google', 'Orden de Google'], ['oportunidad', 'Más oportunidad']] as const).map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setSortMode(mode)}
+                    aria-pressed={sortMode === mode}
+                    className={`px-2 py-1.5 rounded-md text-xs cursor-pointer ${sortMode === mode ? 'bg-slate-800 text-slate-100 font-semibold' : 'text-slate-400 hover:text-slate-200'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
 
               {/* Selector de vista: Tarjetas o Tabla */}
               <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5">

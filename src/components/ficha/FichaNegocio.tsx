@@ -51,6 +51,7 @@ import { ProposalModal } from '../outreach/ProposalModal';
 import { MeetingScriptModal } from '../outreach/MeetingScriptModal';
 import { MysteryClientCard } from '../outreach/MysteryClientCard';
 import { PlaceReviewsCard } from './PlaceReviewsCard';
+import { DemoAppsCard } from '../outreach/DemoAppsCard';
 
 interface FichaNegocioProps {
   lead: BusinessLead;
@@ -755,6 +756,7 @@ export const FichaNegocio: React.FC<FichaNegocioProps> = ({
         <ContactStatusBar lead={lead} />
         <QuickReplies lead={lead} />
         <MysteryClientCard lead={lead} onUpdateLead={onUpdateLead} onTrack={onTrack} />
+        <DemoAppsCard lead={lead} onUpdateLead={onUpdateLead} />
         <PlaceReviewsCard lead={lead} apiKey={googleCloudApiKey} onUpdateLead={onUpdateLead} />
         {meetingOpen && <MeetingScriptModal lead={lead} onClose={() => setMeetingOpen(false)} />}
         {proposalOpen && <ProposalModal lead={lead} onClose={() => setProposalOpen(false)} />}

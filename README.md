@@ -69,6 +69,9 @@
    * **Reseñas y horario de Google:** consulta a pedido (tiene costo y queda guardada) que detecta quejas de atención y las suma a la oportunidad.
    * **Guion de reunión:** guion de llamada y de visita, cuatro preguntas previas y respuestas a las cinco objeciones más comunes.
    * **Calculadora de pérdidas y precio recomendado:** en la propuesta de ReservasIA, estima lo que pierde el negocio y propone mensualidad (20–30 % de lo perdido al año según tamaño) e implantación (6–12 cuotas); es una estimación editable.
+   * **Dos proveedores de IA** (Ajustes → *Inteligencia artificial*): Gemini u OpenRouter, con clave y modelo por separado, «Probar conexión», lista de modelos con buscador y respaldo automático al otro proveedor.
+   * **¿Qué app le construyo?:** la IA propone tres aplicaciones para el negocio (validadas por código) y, al elegir una, monta el prompt completo para Antigravity, con opción de negocio inventado para grabar demos.
+   * **Orden de resultados:** «Orden de Google» o «Más oportunidad».
    * **Metas semanales:** en *Historial → Resumen*, progreso frente a las metas que defines en Ajustes.
 
 ## 🛠️ Tecnologías
@@ -138,6 +141,8 @@ La app corre **100 % en el navegador**, sin backend propio.
 ---
 
 ## 📚 Documentación
+
+- [Validación del documento «Buscador de negocios»](docs/validacion-system-prompt.md): qué se integró, qué no y por qué.
 
 Manual de usuario para el equipo (v7, noviembre 2026): [`docs/manual-usuario-radar-clientes.pdf`](docs/manual-usuario-radar-clientes.pdf). Se genera desde `docs/manual.html`.
 

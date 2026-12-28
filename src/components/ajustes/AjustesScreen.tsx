@@ -24,6 +24,7 @@ import {
 import { AppQuotaSettings, SellerProfile, BusinessLead } from '../../types';
 import { testGooglePlacesConnection, GooglePlacesErrorDetails } from '../../services/googlePlacesClient';
 import { isGeminiConfigured } from '../../services/geminiClient';
+import { AiProviderCard } from './AiProviderCard';
 import { loadSearchLog, loadTrackedBusinesses } from '../../services/activityLog';
 import { useOutreach } from '../../services/outreachContext';
 import { qrDataUrl } from '../../services/qr';
@@ -922,6 +923,8 @@ export const AjustesScreen: React.FC<AjustesScreenProps> = ({
           </div>
         </div>
 
+        <AiProviderCard />
+
         {/* BLOQUE 3: PERFIL DE VENDEDOR COMERCIAL */}
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 shadow-xl space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800">
@@ -946,7 +949,7 @@ export const AjustesScreen: React.FC<AjustesScreenProps> = ({
           ) : (
             <div className="flex items-center gap-2 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
               <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-              <span>Gemini no está configurado (falta <code className="bg-slate-900 px-1 rounded">GEMINI_API_KEY</code> en tu archivo .env). Se están usando análisis y guiones simulados en su lugar.</span>
+              <span>Gemini no está configurado (pega tu clave en la tarjeta «Inteligencia artificial» de arriba). Se están usando análisis y guiones simulados en su lugar.</span>
             </div>
           )}
 
