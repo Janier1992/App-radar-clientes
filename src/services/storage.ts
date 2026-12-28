@@ -54,3 +54,7 @@ export function readJson<T>(key: string, fallback: T): T {
 
 export const writeJson = (key: string, value: unknown) => adapter.set(key, JSON.stringify(value));
 export const removeKey = (key: string) => adapter.remove(key);
+
+/** Texto suelto (banderas, firmas). Mismas garantías: nunca lanza. */
+export const readString = (key: string): string | null => adapter.get(key);
+export const writeString = (key: string, value: string) => adapter.set(key, value);

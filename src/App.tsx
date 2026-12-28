@@ -11,7 +11,8 @@ import { OutreachActions, OutreachProvider } from './services/outreachContext';
 import { BackupReminder } from './components/outreach/BackupReminder';
 import { AppData, BackupFile, RestoreMode, applyBackup, ensureFirstSeen, requestPersistentStorage } from './services/backup';
 import { buildContactQueue } from './services/outreachPlan';
-import { withoutGoogleContent } from './services/reputation';
+import { repos } from './repositories';
+import { recordActivityEvent, recordSearchEvent } from './services/eventLog';
 import { notifyIfDue } from './services/notifications';
 import { PendingSendPrompt, clearPendingSend, markPendingSend } from './components/outreach/PendingSendPrompt';
 import { STEP_LABELS, toneForLead } from './services/outreachMessage';
@@ -66,25 +67,15 @@ export default function App() {
   
   // Estados para leads y CRM
   const [savedLeads, setSavedLeads] = useState<BusinessLead[]>(() => {
-    try {
-      const stored = localStorage.getItem('radar_saved_leads');
-      if (stored) return (JSON.parse(stored) as BusinessLead[]).map(withoutGoogleContent);
-    } catch (e) {
-      console.warn('Error al leer leads de localStorage:', e);
-    }
-    return [];
+    return repos().leads.load();
   });
 
   const [activeLead, setActiveLead] = useState<BusinessLead | null>(null);
 
   // Perfil del vendedor
   const [sellerProfile, setSellerProfile] = useState<SellerProfile>(() => {
-    try {
-      const stored = localStorage.getItem('radar_seller_profile');
-      if (stored) return JSON.parse(stored);
-    } catch (e) {
-      console.warn('Error al leer perfil de localStorage:', e);
-    }
+    const stored = repos().sellerProfile.load();
+    if (stored) return stored;
     return {
       name: 'Synflow',
       companyOrAgency: 'SynflowIA SaaS',
@@ -108,18 +99,8 @@ export default function App() {
   };
   const [quotaSettings, setQuotaSettings] = useState<AppQuotaSettings>(() => {
     const envKey = (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY || '';
-    try {
-      const stored = localStorage.getItem('radar_quota_settings');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (!parsed.googleCloudApiKey && envKey) {
-          parsed.googleCloudApiKey = envKey;
-        }
-        return parsed;
-      }
-    } catch (e) {
-      console.warn('Error al leer cuota de localStorage:', e);
-    }
+    const stored = repos().quota.load();
+    if (stored) return !stored.googleCloudApiKey && envKey ? { ...stored, googleCloudApiKey: envKey } : stored;
     return {
       googleCloudApiKey: envKey,
       monthlyPlacesCallsCount: 0,
@@ -131,27 +112,15 @@ export default function App() {
 
   // Persistencia local
   useEffect(() => {
-    try {
-      localStorage.setItem('radar_saved_leads', JSON.stringify(savedLeads));
-    } catch (e) {
-      console.warn('Error guardando leads:', e);
-    }
+    repos().leads.save(savedLeads);
   }, [savedLeads]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem('radar_seller_profile', JSON.stringify(sellerProfile));
-    } catch (e) {
-      console.warn('Error guardando perfil:', e);
-    }
+    repos().sellerProfile.save(sellerProfile);
   }, [sellerProfile]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem('radar_quota_settings', JSON.stringify(quotaSettings));
-    } catch (e) {
-      console.warn('Error guardando cuotas:', e);
-    }
+    repos().quota.save(quotaSettings);
   }, [quotaSettings]);
 
   // Historial y trazabilidad (se guarda en el navegador, igual que los leads)
@@ -234,6 +203,7 @@ export default function App() {
     extra?: Pick<ActivityEvent, 'channel' | 'note' | 'tone' | 'step' | 'stage' | 'scheduledFor'>
   ) => {
     setTrackedBusinesses((prev) => addBusinessEvent(prev, lead, type, extra));
+    recordActivityEvent(type, lead.id, { channel: extra?.channel, stage: extra?.stage });
     // Al abrir WhatsApp se pregunta, al volver a la app, si el mensaje se envió de verdad.
     if (type === 'whatsapp') markPendingSend(lead);
     if (type === 'correo') markPendingSend(lead, { channel: 'correo' });
@@ -274,6 +244,7 @@ export default function App() {
     () => ({
       markResponded: (lead) => {
         setTrackedBusinesses((prev) => addBusinessEvent(prev, lead, 'respondio'));
+        recordActivityEvent('respondio', lead.id);
         setSavedLeads((prev) => {
           const now = new Date().toISOString();
           if (!prev.some((l) => l.id === lead.id)) {
@@ -289,6 +260,7 @@ export default function App() {
       markDoNotContact: (lead, reason) => {
         setBlocked((prev) => addBlocked(prev, lead, reason));
         setTrackedBusinesses((prev) => addBusinessEvent(prev, lead, 'no_contactar', { note: reason }));
+        recordActivityEvent('no_contactar', lead.id);
         setSavedLeads((prev) =>
           prev.map((l) =>
             l.id === lead.id ? { ...l, pipelineStatus: 'descartado', nextActionDate: undefined, updatedAt: new Date().toISOString() } : l
@@ -332,6 +304,7 @@ export default function App() {
 
   const handleSearchPerformed = (zone: string, niche: string, resultsCount: number) => {
     setSearchLog((prev) => addSearchEntry(prev, { zone, niche, resultsCount }));
+    recordSearchEvent(zone, niche, resultsCount);
   };
 
   const openFicha = (lead: BusinessLead) => {

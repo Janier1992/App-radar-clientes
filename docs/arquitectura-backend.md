@@ -69,3 +69,21 @@ Principios:
 ## 6. Siguiente paso propuesto
 
 Empezar por la **Fase 0 + Fase 1** en una rama: capa de repositorios, esquema SQL con RLS, autenticación y sincronización de leads/eventos, manteniendo la app actual funcionando (modo local) hasta que la migración esté probada.
+
+## 7. Estado de la Fase 0 (hecha)
+
+La Fase 0 prepara el terreno sin cambiar lo que ve el usuario:
+
+| Pieza | Dónde | Qué resuelve |
+|---|---|---|
+| Capa de almacenamiento | `src/services/storage.ts` | Un solo punto de lectura/escritura; nunca lanza; adaptador intercambiable (`setStorageAdapter`). |
+| Registro de claves | `src/services/storageKeys.ts` | Todas las claves guardadas, en un lugar; es el inventario de lo que migrará al backend. |
+| Repositorios | `src/repositories/` | Contratos (`types.ts`) que la app usa para leads, historial, búsquedas, «no contactar», perfil, cuota, ajustes y eventos. Hoy los cumple el navegador (`local.ts`); en la Fase 1 los cumplirá el backend con `setRepositories()`. |
+| Aviso de cambios | `src/repositories/changeBus.ts` | `onChange()` avisa cada vez que se guarda una colección: es donde se engancha la sincronización. |
+| Eventos de dominio | `src/domain/events.ts`, `src/services/eventLog.ts` | Cada hecho (guardar, contactar, responder, cambiar de etapa, bloquear, proponer, buscar) queda como evento inmutable con `id`, `tenantId` y `actorId` (hoy nulos). Será la tabla `lead_events`. |
+| Capa de IA | `src/services/ai/` | Gemini y OpenRouter detrás de una interfaz; al llegar el backend solo cambia `callOnce()`. |
+| Pruebas y CI | `src/__tests__/`, `.github/workflows/ci.yml` | `npm test`, `npm run lint` y `npm run build` en cada pull request. Una prueba de arquitectura impide volver a usar `localStorage` fuera de la capa de almacenamiento. |
+
+**Lo que NO cubre la Fase 0 (a propósito):** autenticación, base de datos, organizaciones (tenants) reales, y proteger las claves (`GEMINI_API_KEY` del `.env` sigue incrustada en el navegador hasta que haya servidor intermediario). Las interfaces de repositorio son síncronas porque la app es local-first; en la Fase 1 el backend se integra con un repositorio local que sincroniza en segundo plano usando `onChange`, sin volver asíncrona toda la app.
+
+**Cómo agregar un dato nuevo:** declarar su clave en `storageKeys.ts`, accederlo por un repositorio (o por `readJson/writeJson` si es solo estado de interfaz), y registrar sus hechos con `recordActivityEvent`. No se usa `localStorage` directamente.

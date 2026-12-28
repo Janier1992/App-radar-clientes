@@ -1,5 +1,6 @@
 import { BusinessLead } from '../types';
 import { cleanColombianPhoneNumber } from './phoneUtils';
+import { repos } from '../repositories';
 
 /** Negocios que pidieron no recibir más mensajes. Se guarda en el navegador, como el resto de los datos. */
 export interface BlockedEntry {
@@ -10,24 +11,8 @@ export interface BlockedEntry {
   reason?: string;
 }
 
-const KEY = 'radar_do_not_contact';
-
-export function loadBlocked(): BlockedEntry[] {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(KEY) || '[]');
-    return Array.isArray(parsed) ? (parsed as BlockedEntry[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveBlocked(list: BlockedEntry[]) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(list));
-  } catch (e) {
-    console.warn('No se pudo guardar la lista de «no contactar»:', e);
-  }
-}
+export const loadBlocked = (): BlockedEntry[] => repos().blocked.load();
+export const saveBlocked = (list: BlockedEntry[]) => repos().blocked.save(list);
 
 export const normalizePhone = (raw?: string) => cleanColombianPhoneNumber(raw) || '';
 

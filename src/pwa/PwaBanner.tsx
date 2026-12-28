@@ -1,16 +1,10 @@
 import React, { useState } from 'react';
 import { Download, RefreshCw, Share, WifiOff, X } from 'lucide-react';
+import { readString, writeString } from '../services/storage';
+import { STORAGE_KEYS } from '../services/storageKeys';
 import { applyUpdate, promptInstall, usePwa } from './pwa';
 
-const DISMISS_KEY = 'radar_install_dismissed';
-
-const wasDismissed = () => {
-  try {
-    return localStorage.getItem(DISMISS_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
+const wasDismissed = () => readString(STORAGE_KEYS.installDismissed) === '1';
 
 /** Avisos de la app instalable: instalar, actualización disponible y modo sin conexión. */
 export const PwaBanner: React.FC = () => {
@@ -19,11 +13,7 @@ export const PwaBanner: React.FC = () => {
 
   const dismiss = () => {
     setDismissed(true);
-    try {
-      localStorage.setItem(DISMISS_KEY, '1');
-    } catch {
-      /* sin almacenamiento: solo se oculta en esta sesión */
-    }
+    writeString(STORAGE_KEYS.installDismissed, '1'); // sin almacenamiento, solo se oculta en esta sesión
   };
 
   const showInstall = !installed && !dismissed && (canInstall || isIos);

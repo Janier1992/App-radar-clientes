@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { readJson, writeJson } from '../../services/storage';
+import { STORAGE_KEYS } from '../../services/storageKeys';
 import { SearchForm } from './SearchForm';
 import { SolutionChoice } from '../../services/solutions';
 import { SearchLoadingState } from './SearchLoadingState';
@@ -106,12 +108,8 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
 
   // Favoritos guardados en localStorage
   const [favorites, setFavorites] = useState<FavoriteSearch[]>(() => {
-    try {
-      const stored = localStorage.getItem('radar_favorite_searches');
-      if (stored) return JSON.parse(stored);
-    } catch (e) {
-      console.warn('No se pudieron leer favoritos de localStorage:', e);
-    }
+    const stored = readJson<FavoriteSearch[] | null>(STORAGE_KEYS.favoriteSearches, null);
+    if (Array.isArray(stored)) return stored;
     return [
       { id: 'fav-1', zone: 'El Poblado, Medellín', niche: 'talleres mecánicos', savedAt: new Date().toISOString() },
       { id: 'fav-2', zone: 'Laureles, Medellín', niche: 'clínicas dentales', savedAt: new Date().toISOString() },
@@ -123,11 +121,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
 
   // Guardar en localStorage al cambiar favoritos
   useEffect(() => {
-    try {
-      localStorage.setItem('radar_favorite_searches', JSON.stringify(favorites));
-    } catch (e) {
-      console.warn('Error al guardar favoritos en localStorage:', e);
-    }
+    writeJson(STORAGE_KEYS.favoriteSearches, favorites);
   }, [favorites]);
 
   const isCurrentFavorite = favorites.some(
