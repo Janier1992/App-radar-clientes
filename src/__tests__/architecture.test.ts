@@ -21,3 +21,11 @@ describe('reglas de arquitectura', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('datos reales', () => {
+  it('la búsqueda nunca inventa negocios', () => {
+    const search = readFileSync('src/components/search/SearchScreen.tsx', 'utf8');
+    expect(search).not.toMatch(/generateMockResults|mockNicheDirectory|getMockResultsForNiche/);
+    expect(sources.some((f) => f.includes('mockNicheDirectory'))).toBe(false);
+  });
+});

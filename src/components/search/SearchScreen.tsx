@@ -40,9 +40,7 @@ import {
   Loader2,
   Ban
 } from 'lucide-react';
-import { classifyWebsite, calculatePreliminaryScore } from '../../services/opportunityScore';
 import { searchGooglePlaces, GooglePlacesErrorDetails } from '../../services/googlePlacesClient';
-import { getMockResultsForNiche } from '../../services/mockNicheDirectory';
 import { isContaminatedBusiness } from '../../services/nicheClassifier';
 import { buildWhatsAppDirectUrl } from '../../services/phoneUtils';
 import { useOutreach } from '../../services/outreachContext';
@@ -183,39 +181,45 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
     setIsLoading(true);
     setError(null);
     setApiNotice(null);
+    setResults([]);
+
+    // Sin clave de Google no hay búsqueda: nunca se muestran negocios inventados (tendrían teléfonos falsos).
+    if (!googleCloudApiKey || !googleCloudApiKey.trim()) {
+      setError({
+        title: 'Falta la clave de Google Maps',
+        message: 'Para buscar negocios reales pega tu clave de Google Cloud (Places API) en Ajustes. Mientras tanto no se muestran resultados.',
+        isApiKeyIssue: true,
+      });
+      setHasSearched(true);
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      // 1. Si el usuario cuenta con una clave API de Google Cloud configurada, consultamos directamente
-      if (googleCloudApiKey && googleCloudApiKey.trim()) {
-        try {
-          const liveResults = await searchGooglePlaces(targetZone, targetNiche, googleCloudApiKey);
-          if (liveResults && liveResults.length > 0) {
-            setResults(liveResults);
-            onSearchPerformed?.(targetZone, targetNiche, liveResults.length);
-            // Búsqueda automática de correos en segundo plano (la tabla se va llenando sola)
-            void runEmailSearch(liveResults);
-            if (onIncrementQuota) onIncrementQuota();
-            setHasSearched(true);
-            setIsLoading(false);
-            return;
-          }
-        } catch (apiErr: any) {
-          if (apiErr?.details) {
-            setApiNotice(apiErr.details);
-          }
-          console.warn('Places API no completó búsqueda en vivo, cambiando a directorio enriquecido:', apiErr?.message);
-        }
+      const liveResults = await searchGooglePlaces(targetZone, targetNiche, googleCloudApiKey);
+      if (liveResults.length > 0) {
+        setResults(liveResults);
+        onSearchPerformed?.(targetZone, targetNiche, liveResults.length);
+        // Búsqueda automática de correos en segundo plano (la tabla se va llenando sola)
+        void runEmailSearch(liveResults);
+      } else {
+        setError({
+          title: 'Google no encontró negocios',
+          message: `No hay resultados para «${targetNiche}» en «${targetZone}». Prueba con otro tipo de negocio o una zona más amplia.`,
+        });
       }
-
-      // Generar datos enriquecidos contextuales para Colombia y Medellín
-      const mockData = generateMockResults(targetZone, targetNiche);
-      setResults(mockData);
-      setHasSearched(true);
-    } catch (err: any) {
-      const mockData = generateMockResults(targetZone, targetNiche);
-      setResults(mockData);
-      setHasSearched(true);
+      if (onIncrementQuota) onIncrementQuota();
+    } catch (apiErr: any) {
+      if (apiErr?.details) setApiNotice(apiErr.details);
+      console.warn('Places API no completó la búsqueda:', apiErr?.message);
+      setError({
+        title: 'No se pudo buscar en Google',
+        message: apiErr?.details?.friendlyMessage || 'La búsqueda en Google falló. Revisa tu conexión y tu clave en Ajustes e inténtalo de nuevo.',
+        technicalDetails: apiErr?.message,
+        isApiKeyIssue: Boolean(apiErr?.details),
+      });
     } finally {
+      setHasSearched(true);
       setIsLoading(false);
     }
   };
@@ -225,30 +229,6 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
     setNiche(fav.niche);
     setIsFavoritesOpen(false);
     handleExecuteSearch(fav.zone, fav.niche);
-  };
-
-  // Generador de datos verosímiles en caso de no disponer de API o para demostración inmediata
-  const generateMockResults = (targetZone: string, targetNiche: string): BusinessLead[] => {
-    const rawPlaces = getMockResultsForNiche(targetZone, targetNiche);
-
-    return rawPlaces.map((p) => {
-      const webClassification = classifyWebsite(p.websiteUri);
-      const scoreData = calculatePreliminaryScore({
-        websiteType: webClassification,
-        rating: p.rating,
-        userRatingCount: p.userRatingCount,
-        hasPhone: Boolean(p.nationalPhoneNumber),
-      });
-
-      return {
-        ...p,
-        websiteClassification: webClassification,
-        opportunityScore: scoreData.score,
-        scoreBreakdown: scoreData.breakdown,
-        isPreliminaryScore: true,
-        pipelineStatus: 'nuevo',
-      };
-    });
   };
 
   // Manejo de búsqueda
