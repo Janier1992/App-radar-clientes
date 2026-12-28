@@ -3,6 +3,7 @@ import { SECTOR_LINES, detectSector, firstZone, getReservasIaUrl, webSituation }
 import { OutreachSettings, TIENDLY_APP_URL } from './outreachSettings';
 import { downloadBlob, pdfText, stamp } from './historyExport';
 import { qrDataUrl } from './qr';
+import { REPUTATION_INCLUDES } from './reputationMessage';
 
 const SERVICE_NAMES: Record<string, string> = {
   web_nueva: 'una página web nueva',
@@ -117,15 +118,18 @@ export async function exportVisitSheetPdf(opts: {
 
   // 3) Cómo ayudamos
   y = heading('Cómo podemos ayudarte', y);
-  if (web !== 'own' && settings.offerLanding && lead.solutionId !== 'tiendly') {
+  if (web !== 'own' && settings.offerLanding && lead.solutionId !== 'tiendly' && lead.solutionId !== 'reputacion') {
     y = text('Landing page profesional', M + 4, y + 2, 11, { bold: true }) + 1;
     for (const b of ['Rápida en celular y lista para aparecer en Google.', 'Con tu ubicación, servicios y botón directo de WhatsApp.'])
       y = text(`•  ${b}`, M + 10, y + 1, 10) + 1;
     y += 4;
   }
   const tiendly = lead.solutionId === 'tiendly';
-  y = text(tiendly ? 'Tiendly: app para la tienda' : 'ReservasIA: asistente de reservas por WhatsApp', M + 4, y + 2, 11, { bold: true }) + 1;
-  for (const b of tiendly
+  const reputation = lead.solutionId === 'reputacion';
+  y = text(reputation ? 'Reputación en Google' : tiendly ? 'Tiendly: app para la tienda' : 'ReservasIA: asistente de reservas por WhatsApp', M + 4, y + 2, 11, { bold: true }) + 1;
+  for (const b of reputation
+    ? REPUTATION_INCLUDES
+    : tiendly
     ? ['Ventas, inventario, fiados y tareas desde el celular.', 'Asistente de IA que ayuda a tomar decisiones.', settings.tiendlyOffer.trim()].filter(Boolean)
     : [
         'Atiende 24/7: muestra horarios reales, agenda y confirma solo.',
@@ -134,7 +138,7 @@ export async function exportVisitSheetPdf(opts: {
         'Panel con todo el estado del negocio y código QR para reservar.',
       ])
     y = text(`•  ${b}`, M + 10, y + 1, 10) + 1;
-  y = tiendly ? y + 10 : text(SECTOR_LINES[sector], M + 4, y + 6, 10, { color: [71, 85, 105] }) + 10;
+  y = tiendly || reputation ? y + 10 : text(SECTOR_LINES[sector], M + 4, y + 6, 10, { color: [71, 85, 105] }) + 10;
 
   // 4) Siguiente paso y contacto
   y = Math.max(y, H - 230);
@@ -151,7 +155,7 @@ export async function exportVisitSheetPdf(opts: {
   ].filter((v): v is string => Boolean(v));
   const contactTop = y;
   for (const [i, line] of contact.entries()) y = text(line, M + 4, y + 2, i === 0 ? 12 : 10.5, { bold: i === 0, maxWidth: W - 2 * M - 150 }) + 1;
-  y = text(tiendly ? `Tiendly: ${settings.tiendlyUrl.trim() || TIENDLY_APP_URL}` : `ReservasIA: ${getReservasIaUrl()}`, M + 4, y + 4, 8.5, { color: [100, 116, 139], maxWidth: W - 2 * M - 150 });
+  if (!reputation) y = text(tiendly ? `Tiendly: ${settings.tiendlyUrl.trim() || TIENDLY_APP_URL}` : `ReservasIA: ${getReservasIaUrl()}`, M + 4, y + 4, 8.5, { color: [100, 116, 139], maxWidth: W - 2 * M - 150 });
 
   if (cardUrl) {
     try {

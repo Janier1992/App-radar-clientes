@@ -3,6 +3,7 @@ import { SECTOR_BENEFITS, detectSector, getReservasIaUrl, webSituation } from '.
 import { OutreachSettings, TIENDLY_APP_URL } from './outreachSettings';
 import { downloadBlob, pdfText, stamp } from './historyExport';
 import { qrDataUrl } from './qr';
+import { REPUTATION_INCLUDES } from './reputationMessage';
 import { LossInputs, PricePlan, formatMoney } from './lossCalculator';
 
 export interface ProposalOptions {
@@ -35,6 +36,8 @@ export async function exportProposalPdf(opts: {
   const M = 44;
   const sector = detectSector(lead);
   const web = webSituation(lead);
+  const tiendly = lead.solutionId === 'tiendly';
+  const reputation = lead.solutionId === 'reputacion';
 
   let y = 0;
   const ensure = (needed: number) => {
@@ -104,7 +107,10 @@ export async function exportProposalPdf(opts: {
     text('Landing page profesional', M + 4, 11, { bold: true, gap: 2 });
     bullets(['Diseño rápido en celular, pensado para aparecer en Google.', 'Ubicación, servicios, horarios y botón directo de WhatsApp.', 'Lista para recibir reservas y consultas.']);
   }
-  const tiendly = lead.solutionId === 'tiendly';
+  if (reputation) {
+    text('Reputación en Google', M + 4, 11, { bold: true, gap: 2 });
+    bullets(REPUTATION_INCLUDES);
+  }
   if (tiendly) {
     text('Tiendly: app para la tienda', M + 4, 11, { bold: true, gap: 2 });
     bullets([
@@ -127,6 +133,10 @@ export async function exportProposalPdf(opts: {
   heading('Inversión');
   const rows: [string, string][] = [];
   if (options.landing && !tiendly) rows.push(['Landing page (pago único)', settings.priceLanding.trim()]);
+  if (reputation) {
+    rows.push(['Reputación Google: puesta al día (pago único)', settings.priceReputationSetup.trim()]);
+    rows.push(['Reputación Google: gestión mensual', settings.priceReputationMonthly.trim()]);
+  }
   if (tiendly) rows.push(['Tiendly', settings.tiendlyOffer.trim()]);
   else if (options.reservas) {
     if (options.calc) {
@@ -163,11 +173,17 @@ export async function exportProposalPdf(opts: {
 
   // Cómo empezamos
   heading('Cómo empezamos');
-  [
+  const reputationSteps = [
+    '1. Acceso: nos agregas como administradores de tu ficha de Google; la propiedad sigue siendo tuya.',
+    '2. Puesta al día: completamos la ficha y acordamos el tono de las respuestas.',
+    '3. En marcha: te entregamos el código QR para pedir reseñas y empezamos a responder.',
+  ];
+  const reservasSteps = [
     '1. Arranque precargado: elegimos tu rubro y dejamos los servicios típicos configurados (o cargamos tu lista de precios desde Excel).',
     '2. Tu horario, tus reglas: defines cuándo abres, cuándo almuerzas y qué días descansas; enlazamos Google Calendar.',
     '3. Listo para vender: te entregamos tu enlace web y tu código QR, y el asistente empieza a trabajar.',
-  ].forEach((step) => text(step, M + 8, 10.5, { maxWidth: W - 2 * M - 16, gap: 2 }));
+  ];
+  (reputation ? reputationSteps : reservasSteps).forEach((step) => text(step, M + 8, 10.5, { maxWidth: W - 2 * M - 16, gap: 2 }));
 
   // Condiciones
   const terms = settings.proposalTerms.split('\n').map((t) => t.trim()).filter(Boolean);
@@ -190,7 +206,7 @@ export async function exportProposalPdf(opts: {
     settings.cardWeb,
   ].filter((v): v is string => Boolean(v));
   contact.forEach((line, i) => text(line, M, i === 0 ? 12 : 10.5, { bold: i === 0, maxWidth: W - 2 * M - 140, gap: 2 }));
-  text(tiendly ? `Tiendly: ${settings.tiendlyUrl.trim() || TIENDLY_APP_URL}` : `ReservasIA: ${getReservasIaUrl()}`, M, 8.5, { color: [100, 116, 139], maxWidth: W - 2 * M - 140 });
+  if (!reputation || options.reservas) text(tiendly ? `Tiendly: ${settings.tiendlyUrl.trim() || TIENDLY_APP_URL}` : `ReservasIA: ${getReservasIaUrl()}`, M, 8.5, { color: [100, 116, 139], maxWidth: W - 2 * M - 140 });
   if (cardUrl) {
     try {
       doc.addImage(await qrDataUrl(cardUrl, 300), 'PNG', W - M - 90, top, 90, 90);

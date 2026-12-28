@@ -24,6 +24,8 @@ export interface OutreachSettings {
   priceLanding: string; // landing page (pago único)
   priceReservasSetup: string; // implementación de ReservasIA (pago único)
   priceReservasMonthly: string; // ReservasIA (mensualidad)
+  priceReputationSetup: string; // puesta al día de la ficha de Google (pago único)
+  priceReputationMonthly: string; // gestión de reputación (mensualidad)
   proposalValidityDays: number; // vigencia de la propuesta
   proposalTerms: string; // condiciones, una por línea (forma de pago, tiempos…)
   founderOffer: string; // condición especial para clientes fundadores (opcional)
@@ -57,6 +59,8 @@ export const DEFAULT_OUTREACH_SETTINGS: OutreachSettings = {
   priceLanding: '',
   priceReservasSetup: '',
   priceReservasMonthly: '',
+  priceReputationSetup: '',
+  priceReputationMonthly: '',
   proposalValidityDays: 15,
   proposalTerms: '',
   founderOffer: '',

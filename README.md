@@ -66,7 +66,9 @@
 
 12. **Herramientas de venta y seguimiento (ficha del negocio):**
    * **Cliente misterioso:** escribes al negocio como un cliente cualquiera, la app cuenta cuánto tardan en contestar (el cronómetro sigue aunque cierres la app) y ese tiempo sube o baja su oportunidad.
-   * **Reseñas y horario de Google:** consulta a pedido (tiene costo y queda guardada) que detecta quejas de atención y las suma a la oportunidad.
+   * **Reseñas y horario de Google:** consulta a pedido (tiene costo) que detecta quejas de atención y las suma a la oportunidad. Google entrega hasta 5 reseñas y no permite guardarlas: el texto vive mientras la app está abierta y solo queda el número de quejas. Al abrir esta versión se borra el texto que guardaban las anteriores.
+   * **Reputación Google (tercera solución):** elígela en *Buscar* o en la ficha. Ordena los negocios por un puntaje propio (pocas reseñas, calificación mejorable, quejas de atención), con sus mensajes, guion, propuesta y precios en Ajustes.
+   * **Diagnóstico de reputación (PDF):** en la ficha, compara el negocio con hasta 3 de su zona, consultados en ese momento, e incluye el QR para pedir reseñas. Lo que la API no informa (reseñas sin responder, fotos, información incompleta) se anota a mano.
    * **Guion de reunión:** guion de llamada y de visita, cuatro preguntas previas y respuestas a las cinco objeciones más comunes.
    * **Calculadora de pérdidas y precio recomendado:** en la propuesta de ReservasIA, estima lo que pierde el negocio y propone mensualidad (20–30 % de lo perdido al año según tamaño) e implantación (6–12 cuotas); es una estimación editable.
    * **Dos proveedores de IA** (Ajustes → *Inteligencia artificial*): Gemini u OpenRouter, con clave y modelo por separado, «Probar conexión», lista de modelos con buscador y respaldo automático al otro proveedor.

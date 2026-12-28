@@ -52,6 +52,7 @@ import { MeetingScriptModal } from '../outreach/MeetingScriptModal';
 import { MysteryClientCard } from '../outreach/MysteryClientCard';
 import { PlaceReviewsCard } from './PlaceReviewsCard';
 import { DemoAppsCard } from '../outreach/DemoAppsCard';
+import { ReputationCard } from './ReputationCard';
 
 interface FichaNegocioProps {
   lead: BusinessLead;
@@ -62,6 +63,7 @@ interface FichaNegocioProps {
   onTrack?: (lead: BusinessLead, type: ActivityType) => void;
   onBack: () => void;
   googleCloudApiKey?: string;
+  onIncrementQuota?: () => void;
 }
 
 export const FichaNegocio: React.FC<FichaNegocioProps> = ({
@@ -73,6 +75,7 @@ export const FichaNegocio: React.FC<FichaNegocioProps> = ({
   onTrack,
   onBack,
   googleCloudApiKey,
+  onIncrementQuota,
 }) => {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [selectedTone, setSelectedTone] = useState<'cercano' | 'profesional' | 'directo'>(
@@ -757,7 +760,15 @@ export const FichaNegocio: React.FC<FichaNegocioProps> = ({
         <QuickReplies lead={lead} />
         <MysteryClientCard lead={lead} onUpdateLead={onUpdateLead} onTrack={onTrack} />
         <DemoAppsCard lead={lead} onUpdateLead={onUpdateLead} />
-        <PlaceReviewsCard lead={lead} apiKey={googleCloudApiKey} onUpdateLead={onUpdateLead} />
+        <PlaceReviewsCard lead={lead} apiKey={googleCloudApiKey} onUpdateLead={onUpdateLead} onPlacesCall={onIncrementQuota} />
+        <ReputationCard
+          key={lead.id}
+          lead={withSolution(lead)}
+          apiKey={googleCloudApiKey}
+          onPlacesCall={onIncrementQuota}
+          onDiagnosis={() => onTrack?.(lead, 'diagnostico')}
+          onOfferReservas={() => onUpdateLead({ ...lead, solutionId: 'reservasia', updatedAt: new Date().toISOString() })}
+        />
         {meetingOpen && <MeetingScriptModal lead={lead} onClose={() => setMeetingOpen(false)} />}
         {proposalOpen && <ProposalModal lead={lead} onClose={() => setProposalOpen(false)} />}
       </section>
@@ -902,6 +913,8 @@ export const FichaNegocio: React.FC<FichaNegocioProps> = ({
                       <ExternalLink className="w-3.5 h-3.5" />
                       Abrir {SOLUTIONS[solutionOf(lead)].name}
                     </a>
+                  ) : solutionOf(lead) === 'reputacion' ? (
+                    <span className="text-slate-400">Este servicio no lleva enlace: la muestra es el diagnóstico en PDF, en la tarjeta «Reputación en Google».</span>
                   ) : (
                     <span className="text-amber-300">Falta pegar el enlace de {SOLUTIONS[solutionOf(lead)].name} en Ajustes: el mensaje sale sin enlace.</span>
                   )}
@@ -1020,7 +1033,7 @@ export const FichaNegocio: React.FC<FichaNegocioProps> = ({
                   )}
                 </div>
                 <p className="text-[11px] text-slate-500">
-                  El correo lleva el enlace a ReservasIA. Verifica la dirección antes de enviar.
+                  {getSolutionUrl(solutionOf(lead)) ? `El correo lleva el enlace a ${SOLUTIONS[solutionOf(lead)].name}. ` : ''}Verifica la dirección antes de enviar.
                 </p>
               </div>
             )}

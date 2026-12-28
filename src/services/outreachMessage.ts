@@ -1,6 +1,7 @@
 import { BusinessLead, SellerProfile } from '../types';
 import { applyOutreachSettings, getOutreachSettings, getReservasVideoUrl, linkBlock } from './outreachSettings';
 import { composeTiendlyMessage } from './tiendlyMessage';
+import { composeReputationMessage } from './reputationMessage';
 
 export type OutreachTone = 'cercano' | 'profesional' | 'directo';
 
@@ -135,6 +136,7 @@ function composeOutreachMessage(
   step: OutreachStep = 'primer_contacto'
 ): string {
   if (lead.solutionId === 'tiendly') return composeTiendlyMessage(lead, seller, tone, step, firstZone(lead));
+  if (lead.solutionId === 'reputacion') return composeReputationMessage(lead, seller, tone, step, firstZone(lead));
   if (step !== 'primer_contacto') return buildFollowUpMessage(lead, seller, tone, appUrl, step);
   const web = webSituation(lead);
   const sector = detectSector(lead);

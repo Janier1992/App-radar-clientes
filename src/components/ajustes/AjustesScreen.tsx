@@ -356,6 +356,14 @@ const PricesCard: React.FC<{ settings: OutreachSettings; onChange: (s: OutreachS
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">ReservasIA: mensualidad</span>
           <input className={field} value={settings.priceReservasMonthly} onChange={(e) => set('priceReservasMonthly', e.target.value)} placeholder="$ … COP / mes" />
         </label>
+        <label className="block space-y-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Reputación Google: puesta al día (pago único)</span>
+          <input className={field} value={settings.priceReputationSetup} onChange={(e) => set('priceReputationSetup', e.target.value)} placeholder="$ … COP" />
+        </label>
+        <label className="block space-y-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Reputación Google: gestión mensual</span>
+          <input className={field} value={settings.priceReputationMonthly} onChange={(e) => set('priceReputationMonthly', e.target.value)} placeholder="$ … COP / mes" />
+        </label>
       </div>
       <label className="block space-y-1">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Condición para clientes fundadores (opcional)</span>

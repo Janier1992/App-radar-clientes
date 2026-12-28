@@ -149,7 +149,7 @@ export function factsFor(lead: BusinessLead, fictional: boolean): DemoFacts {
     phone: lead.nationalPhoneNumber || lead.internationalPhoneNumber || '(por confirmar)',
     web: lead.websiteClassification.type === 'own' ? lead.websiteUri || '' : '',
     rating: typeof lead.rating === 'number' ? `${lead.rating.toFixed(1)} de 5 con ${lead.userRatingCount ?? 0} reseñas en Google` : '',
-    hours: lead.placeDetails?.weekdayDescriptions?.join('; ') || '(por confirmar)',
+    hours: '(por confirmar)', // el horario de Google no se guarda (condiciones de uso de Places)
   };
 }
 

@@ -21,10 +21,12 @@ export const ProposalModal: React.FC<{ lead: BusinessLead; onClose: () => void; 
   const { seller, settings, cardUrl, actions, withSolution } = useOutreach();
   const lead = withSolution(leadProp);
   const tiendly = lead.solutionId === 'tiendly';
+  const reputation = lead.solutionId === 'reputacion';
   const web = webSituation(lead);
   const recommended = lead.analysis?.recommendedService;
-  const [landing, setLanding] = useState(web !== 'own' || recommended === 'web_nueva');
-  const [reservas, setReservas] = useState(true);
+  const [landing, setLanding] = useState(!reputation && (web !== 'own' || recommended === 'web_nueva'));
+  // En Reputación Google, ReservasIA es un complemento: se sugiere si las reseñas se quejan de la atención.
+  const [reservas, setReservas] = useState(!reputation || (lead.placeDetails?.complaintCount ?? 0) > 0);
   const [note, setNote] = useState('');
   const [useCalc, setUseCalc] = useState(false);
   const [inputs, setInputs] = useState<LossInputs>(DEFAULT_LOSS_INPUTS);
@@ -46,7 +48,7 @@ export const ProposalModal: React.FC<{ lead: BusinessLead; onClose: () => void; 
     setInputs((prev) => ({ ...prev, [k]: Number(e.target.value.replace(/\D/g, '')) || 0 }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const priced = tiendly ? Boolean(settings.tiendlyOffer.trim()) : hasPrices(settings);
+  const priced = tiendly ? Boolean(settings.tiendlyOffer.trim()) : reputation ? Boolean(settings.priceReputationSetup.trim() || settings.priceReputationMonthly.trim()) : hasPrices(settings);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -55,13 +57,13 @@ export const ProposalModal: React.FC<{ lead: BusinessLead; onClose: () => void; 
   }, [onClose]);
 
   const generate = async () => {
-    if (!tiendly && !landing && !reservas) return setError('Elige al menos un servicio para la propuesta.');
+    if (!tiendly && !reputation && !landing && !reservas) return setError('Elige al menos un servicio para la propuesta.');
     setBusy(true);
     setError('');
     try {
       const { exportProposalPdf } = await import('../../services/proposalPdf');
-      await exportProposalPdf({ lead, seller, settings, cardUrl, options: { landing, reservas, note, calc: !tiendly && reservas && useCalc && plan ? { inputs, lostMonthly: loss.monthly, lostYearly: loss.yearly, lostClientsPerMonth: loss.lostClientsPerMonth, plan } : undefined } });
-      actions.logProposal(lead, tiendly ? 'Tiendly' : [landing && 'Landing page', reservas && 'ReservasIA'].filter(Boolean).join(' + '));
+      await exportProposalPdf({ lead, seller, settings, cardUrl, options: { landing, reservas: !tiendly && reservas, note, calc: !tiendly && reservas && useCalc && plan ? { inputs, lostMonthly: loss.monthly, lostYearly: loss.yearly, lostClientsPerMonth: loss.lostClientsPerMonth, plan } : undefined } });
+      actions.logProposal(lead, tiendly ? 'Tiendly' : [reputation && 'Reputación Google', landing && 'Landing page', reservas && 'ReservasIA'].filter(Boolean).join(' + '));
       onClose();
     } catch (err) {
       console.warn('No se pudo generar la propuesta:', err);
@@ -113,6 +115,7 @@ export const ProposalModal: React.FC<{ lead: BusinessLead; onClose: () => void; 
         ) : (
         <fieldset className="space-y-2">
           <legend className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Servicios incluidos</legend>
+          {reputation && <p className="text-sm text-slate-200">Reputación Google: ficha y reseñas</p>}
           <label className="flex items-start gap-2 text-sm text-slate-200 cursor-pointer">
             <input type="checkbox" checked={landing} onChange={(e) => setLanding(e.target.checked)} className="mt-1" />
             <span>Landing page profesional{web === 'own' ? <span className="text-slate-500"> (ya tiene web propia)</span> : ''}</span>
