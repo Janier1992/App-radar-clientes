@@ -85,6 +85,7 @@ const EVENT_ICONS: Record<ActivityType, React.ElementType> = {
   no_contactar: Ban,
   etapa: ArrowRight,
   demo_agendada: CalendarClock,
+  diagnostico: FileText,
   propuesta: FileText,
   cliente_misterioso: Clock3,
 };

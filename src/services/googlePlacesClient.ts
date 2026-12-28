@@ -1,4 +1,5 @@
-import { BusinessLead, PlaceDetails } from '../types';
+import { BusinessLead } from '../types';
+import type { SessionReviews } from './reputation';
 import { classifyWebsite, calculatePreliminaryScore } from './opportunityScore';
 import { getIncludedPrimaryTypes, isContaminatedBusiness } from './nicheClassifier';
 
@@ -289,10 +290,10 @@ export async function searchGooglePlaces(
 
 /**
  * Pide a Google la ficha completa de UN negocio (reseñas y horario). Cada consulta tiene costo,
- * por eso solo se hace cuando la persona lo pide y el resultado se guarda en el negocio.
+ * por eso solo se hace cuando la persona lo pide. El contenido queda en memoria: no debe guardarse en el navegador.
  * Las reseñas se tratan siempre como texto.
  */
-export async function fetchPlaceDetails(placeId: string, apiKey: string, isComplaint: (text: string) => boolean): Promise<PlaceDetails> {
+export async function fetchPlaceDetails(placeId: string, apiKey: string): Promise<SessionReviews> {
   if (!apiKey || !apiKey.trim()) {
     throw new Error('No se ha proporcionado una API Key de Google Cloud.');
   }
@@ -318,10 +319,5 @@ export async function fetchPlaceDetails(placeId: string, apiKey: string, isCompl
   const weekdayDescriptions = Array.isArray(data.regularOpeningHours?.weekdayDescriptions)
     ? data.regularOpeningHours.weekdayDescriptions.map((d: unknown) => String(d))
     : undefined;
-  return {
-    fetchedAt: new Date().toISOString(),
-    reviews,
-    complaintCount: reviews.filter((r: { text: string }) => isComplaint(r.text)).length,
-    weekdayDescriptions,
-  };
+  return { reviews, weekdayDescriptions };
 }

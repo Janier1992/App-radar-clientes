@@ -1,3 +1,4 @@
+import { withoutGoogleContent } from './reputation';
 import { AppQuotaSettings, BusinessLead, SearchLogEntry, SellerProfile, TrackedBusiness } from '../types';
 import { BlockedEntry } from './doNotContact';
 import { OutreachSettings } from './outreachSettings';
@@ -185,8 +186,9 @@ export function parseBackup(text: string, size = text.length): ParseResult {
     app: BACKUP_APP,
     version: typeof raw.version === 'number' ? raw.version : 1,
     exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : '',
-    leads,
-    activityLog,
+    // Las copias antiguas traían el texto de las reseñas de Google: no se vuelve a guardar.
+    leads: leads.map(withoutGoogleContent),
+    activityLog: activityLog.map((t) => ({ ...t, lead: withoutGoogleContent(t.lead) })),
     searchLog,
     doNotContact,
     sellerProfile: isObj(raw.sellerProfile) ? (raw.sellerProfile as unknown as SellerProfile) : undefined,

@@ -54,7 +54,7 @@ export interface ProspectingDrafts {
 }
 
 /** Solución que se le ofrece a un negocio. */
-export type SolutionId = 'reservasia' | 'tiendly';
+export type SolutionId = 'reservasia' | 'tiendly' | 'reputacion';
 
 /** Prueba de «cliente misterioso»: se escribe como un cliente y se mide cuánto tardan en contestar. */
 export interface MysteryClient {
@@ -70,13 +70,13 @@ export interface PlaceReview {
   when?: string;
 }
 
-/** Datos de la ficha de Google (reseñas y horario), consultados a pedido porque cada consulta tiene costo. */
+/** Conclusión de haber leído la ficha de Google. El texto de las reseñas y el horario no se guardan (ver services/reputation.ts). */
 export interface PlaceDetails {
   fetchedAt: string;
-  reviews: PlaceReview[];
+  /** Cuántas reseñas se leyeron (Google entrega como máximo 5). */
+  reviewCount: number;
   /** Cuántas reseñas se quejan de que no contestan o cuesta pedir cita. */
   complaintCount: number;
-  weekdayDescriptions?: string[];
 }
 
 export interface BusinessLead {
@@ -237,6 +237,7 @@ export type ActivityType =
   | 'no_contactar' // pidió no recibir más mensajes
   | 'etapa' // cambió de etapa en el embudo
   | 'demo_agendada' // se programó una demo
+  | 'diagnostico' // se generó el diagnóstico de reputación en Google
   | 'propuesta' // se generó una propuesta comercial
   | 'cliente_misterioso'; // se hizo (o respondieron) la consulta de cliente misterioso
 

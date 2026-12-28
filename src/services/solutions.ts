@@ -26,14 +26,21 @@ export const SOLUTIONS: Record<SolutionId, SolutionInfo> = {
     tagline: 'App para llevar ventas, inventario, fiados y tareas de la tienda, con asistente de IA',
     fitsFor: 'Tiendas de barrio, minimercados, misceláneas, ferreterías, papelerías, droguerías',
   },
+  reputacion: {
+    id: 'reputacion',
+    name: 'Reputación Google',
+    tagline: 'Gestión de la ficha de Google: responder reseñas, pedir nuevas y mantenerla al día',
+    fitsFor: 'Negocios con pocas reseñas, calificación mejorable o reseñas sin responder',
+  },
 };
 
-export const SOLUTION_IDS: SolutionId[] = ['reservasia', 'tiendly'];
+export const SOLUTION_IDS: SolutionId[] = ['reservasia', 'tiendly', 'reputacion'];
 
 export const SOLUTION_CHOICES: { id: SolutionChoice; label: string }[] = [
   { id: 'auto', label: 'Automático' },
   { id: 'reservasia', label: 'ReservasIA' },
   { id: 'tiendly', label: 'Tiendly' },
+  { id: 'reputacion', label: 'Reputación Google' },
 ];
 
 /** Negocios de comercio de barrio, donde Tiendly encaja mejor que un sistema de citas. */
@@ -52,8 +59,9 @@ export function resolveSolution(lead: BusinessLead, choice: SolutionChoice = 'au
   return choice === 'auto' ? autoSolution(lead) : choice;
 }
 
-/** Enlace que se comparte: el de ReservasIA (configurable) o el de Tiendly (configurables en Ajustes). */
+/** Enlace que se comparte: el de ReservasIA o el de Tiendly (configurables en Ajustes). Reputación Google es un servicio y no tiene. */
 export function getSolutionUrl(id: SolutionId): string {
+  if (id === 'reputacion') return '';
   const s = getOutreachSettings();
   return id === 'tiendly' ? getTiendlyUrl() : s.reservasUrl.trim() || RESERVASIA_APP_URL;
 }
@@ -64,7 +72,7 @@ const KEY = 'radar_solution_choice';
 export function loadSolutionChoice(): SolutionChoice {
   try {
     const v = localStorage.getItem(KEY);
-    return v === 'reservasia' || v === 'tiendly' ? v : 'auto';
+    return v === 'reservasia' || v === 'tiendly' || v === 'reputacion' ? v : 'auto';
   } catch {
     return 'auto';
   }

@@ -23,25 +23,35 @@ export function buildMeetingScript(lead: BusinessLead, solution: SolutionId = re
   const name = lead.name;
   const sector = detectSector(lead);
   const isTiendly = solution === 'tiendly';
-  const product = isTiendly ? 'Tiendly' : 'ReservasIA';
-  const what = isTiendly
+  const isReputation = solution === 'reputacion';
+  const product = isTiendly ? 'Tiendly' : isReputation ? 'este servicio' : 'ReservasIA';
+  const what = isReputation
+    ? 'la ficha de Google de los negocios: respondo las reseñas, ayudo a conseguir nuevas y la mantengo al día'
+    : isTiendly
     ? 'una app para llevar ventas, inventario, fiados y tareas de la tienda desde el celular'
     : 'un asistente que atiende por WhatsApp, agenda y confirma citas, y envía recordatorios';
 
   return {
     call: [
       `«Buen día, ¿hablo con el encargado de ${name}? Soy [tu nombre]. Le escribí hace poco por WhatsApp y quería preguntarle algo breve.»`,
-      `«Vi ${name} en Google Maps y me llamó la atención. Trabajo con ${what}. ¿Tiene 2 minutos?»`,
+      `«Vi ${name} en Google Maps y me llamó la atención. ${isReputation ? 'Trabajo' : 'Trabajo con'} ${what}. ¿Tiene 2 minutos?»`,
       '«No le voy a vender nada por teléfono: solo quiero entender cómo trabajan hoy y, si le sirve, mostrarle en 10 minutos cómo quedaría para ustedes.»',
       '«¿Le queda mejor mañana o pasado mañana en la tarde?»',
     ],
     visit: [
       `«Buenas, ¿se encuentra el encargado o el dueño de ${name}? Soy [tu nombre], paso un minuto, no le quito tiempo.»`,
-      `«Estuve viendo el negocio en Google y quería conocerlo. Hago ${what}.»`,
-      `«Le pregunto antes de mostrarle nada: ${SECTOR_ASK[sector]}»`,
+      `«Estuve viendo el negocio en Google y quería conocerlo. ${isReputation ? 'Trabajo' : 'Hago'} ${what}.»`,
+      `«Le pregunto antes de mostrarle nada: ${isReputation ? '¿quién responde hoy las reseñas de Google?' : SECTOR_ASK[sector]}»`,
       '«Si le interesa, le dejo la tarjeta y le muestro en el celular cómo se ve. Son 3 minutos.»',
     ],
-    questions: isTiendly
+    questions: isReputation
+      ? [
+          '¿Quién responde hoy las reseñas de Google y cada cuánto?',
+          '¿Le piden a los clientes que dejen su reseña? ¿Cómo lo hacen?',
+          '¿Quién tiene acceso a la ficha del negocio en Google?',
+          '¿De qué se quejan más los clientes y qué han hecho al respecto?',
+        ]
+      : isTiendly
       ? [
           '¿Cómo llevan hoy las ventas y el inventario: cuaderno, Excel o de memoria?',
           '¿Cómo controlan los fiados y a quién le están prestando?',
@@ -61,19 +71,19 @@ export function buildMeetingScript(lead: BusinessLead, solution: SolutionId = re
       },
       {
         objection: '«Ya tengo quien me ayude / lo manejo yo mismo.»',
-        answer: `«Perfecto, ${product} no reemplaza a su equipo: ${isTiendly ? 'le quita el trabajo de llevar cuentas a mano' : 'contesta cuando ustedes no pueden'}. Se lo muestro en 10 minutos y usted ve si le sirve.»`,
+        answer: `«Perfecto, ${product} no reemplaza a su equipo: ${isTiendly ? 'le quita el trabajo de llevar cuentas a mano' : isReputation ? 'se encarga de las respuestas y usted las aprueba' : 'contesta cuando ustedes no pueden'}. Se lo muestro en 10 minutos y usted ve si le sirve.»`,
       },
       {
         objection: '«No sé de tecnología.»',
-        answer: `«No tiene que saber. ${isTiendly ? 'Se usa desde el celular, como WhatsApp.' : 'Yo lo dejo configurado con los datos de su negocio.'} Le muestro cómo se ve y le explico paso a paso.»`,
+        answer: `«No tiene que saber. ${isTiendly ? 'Se usa desde el celular, como WhatsApp.' : isReputation ? 'Nosotros manejamos la ficha y usted aprueba los textos.' : 'Yo lo dejo configurado con los datos de su negocio.'} Le muestro cómo se ve y le explico paso a paso.»`,
       },
       {
         objection: '«Lo tengo que consultar / pensarlo.»',
-        answer: '«Claro, tómese el tiempo. Le dejo el enlace para que lo vea con calma y le escribo en un par de días para resolver dudas. ¿Le parece?»',
+        answer: `«Claro, tómese el tiempo. ${isReputation ? 'Le dejo el diagnóstico' : 'Le dejo el enlace'} para que lo vea con calma y le escribo en un par de días para resolver dudas. ¿Le parece?»`,
       },
       {
         objection: '«Ahora no es buen momento.»',
-        answer: '«Sin problema. ¿Le escribo de nuevo dentro de un mes? Mientras tanto le dejo el enlace por si quiere mirarlo.»',
+        answer: `«Sin problema. ¿Le escribo de nuevo dentro de un mes? Mientras tanto ${isReputation ? 'le dejo el diagnóstico' : 'le dejo el enlace'} por si quiere mirarlo.»`,
       },
     ],
   };
