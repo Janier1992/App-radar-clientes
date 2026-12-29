@@ -12,6 +12,7 @@ import { BackupReminder } from './components/outreach/BackupReminder';
 import { AppData, BackupFile, RestoreMode, applyBackup, ensureFirstSeen, requestPersistentStorage } from './services/backup';
 import { buildContactQueue } from './services/outreachPlan';
 import { repos } from './repositories';
+import { initAccount } from './backend/account';
 import { recordActivityEvent, recordSearchEvent } from './services/eventLog';
 import { notifyIfDue } from './services/notifications';
 import { PendingSendPrompt, clearPendingSend, markPendingSend } from './components/outreach/PendingSendPrompt';
@@ -143,6 +144,20 @@ export default function App() {
 
   // Negocios que pidieron no recibir más mensajes
   const [blocked, setBlocked] = useState<BlockedEntry[]>(loadBlocked);
+
+  // Cuenta opcional: si el servidor está configurado y hay sesión, se sincroniza en segundo plano.
+  // Cuando llegan cambios de otro dispositivo, la app los vuelve a leer del navegador.
+  useEffect(() => {
+    void initAccount(() => {
+      setSavedLeads(repos().leads.load());
+      setTrackedBusinesses(loadTrackedBusinesses());
+      setSearchLog(loadSearchLog());
+      setBlocked(loadBlocked());
+      setOutreachSettings(loadOutreachSettings());
+      const seller = repos().sellerProfile.load();
+      if (seller) setSellerProfile(seller);
+    });
+  }, []);
   useEffect(() => {
     saveBlocked(blocked);
   }, [blocked]);

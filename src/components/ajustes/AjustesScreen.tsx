@@ -30,6 +30,7 @@ import { useOutreach } from '../../services/outreachContext';
 import { qrDataUrl } from '../../services/qr';
 import { notificationPermission, requestNotificationPermission, sendTestNotification } from '../../services/notifications';
 import { BackupCard } from './BackupCard';
+import { AccountCard } from './AccountCard';
 import { AppData, BackupFile, RestoreMode } from '../../services/backup';
 import { OutreachSettings, DEFAULT_OUTREACH_SETTINGS, TIENDLY_APP_URL } from '../../services/outreachSettings';
 import {
@@ -1041,6 +1042,7 @@ export const AjustesScreen: React.FC<AjustesScreenProps> = ({
       <DigitalCardEditor settings={outreachSettings} seller={sellerProfile} onChange={onUpdateOutreachSettings} />
 
       {/* BLOQUE 4: COPIAS DE SEGURIDAD Y DATOS LOCALES */}
+      <AccountCard />
       <BackupCard data={appData} onRestore={onRestoreBackup} />
 
       {/* BLOQUE 5: NEGOCIOS QUE PIDIERON NO SER CONTACTADOS */}

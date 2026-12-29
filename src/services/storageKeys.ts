@@ -25,6 +25,7 @@ export const STORAGE_KEYS = {
   lastBackupAt: 'radar_last_backup_at',
   firstSeenAt: 'radar_first_seen_at',
   backupSnoozeUntil: 'radar_backup_snooze_until',
+  syncState: 'radar_sync_state',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

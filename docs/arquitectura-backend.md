@@ -87,3 +87,29 @@ La Fase 0 prepara el terreno sin cambiar lo que ve el usuario:
 **Lo que NO cubre la Fase 0 (a propósito):** autenticación, base de datos, organizaciones (tenants) reales, y proteger las claves (`GEMINI_API_KEY` del `.env` sigue incrustada en el navegador hasta que haya servidor intermediario). Las interfaces de repositorio son síncronas porque la app es local-first; en la Fase 1 el backend se integra con un repositorio local que sincroniza en segundo plano usando `onChange`, sin volver asíncrona toda la app.
 
 **Cómo agregar un dato nuevo:** declarar su clave en `storageKeys.ts`, accederlo por un repositorio (o por `readJson/writeJson` si es solo estado de interfaz), y registrar sus hechos con `recordActivityEvent`. No se usa `localStorage` directamente.
+
+## 8. Fase 1 · Supabase (código listo, falta crear el proyecto)
+
+**Decisión:** Supabase (Postgres + Auth + RLS). **Estado:** el código está en el repositorio y es opcional; sin `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` la app funciona exactamente igual que antes (solo local, sin descargar nada de Supabase). El proyecto en Supabase **aún no está creado** y el esquema SQL **aún no se ha ejecutado** contra una base real.
+
+| Pieza | Dónde |
+|---|---|
+| Esquema con RLS (organizaciones, miembros, negocios, listas, eventos) | `supabase/migrations/0001_radar_init.sql`, pasos en `supabase/README.md` |
+| Cliente (carga bajo demanda) y almacén remoto | `src/backend/supabase.ts` |
+| Fusión entre dispositivos | `src/backend/merge.ts` |
+| Motor de sincronización local-first | `src/backend/sync.ts` |
+| Cuenta (correo y contraseña) | `src/backend/account.ts`, `src/components/ajustes/AccountCard.tsx` |
+
+**Cómo sincroniza:** la app sigue leyendo y escribiendo en el navegador; el motor escucha `onChange`, agrupa los cambios (1,5 s) y los sube; al abrir sesión trae lo de otros dispositivos. Si el servidor falla, no se pierde nada local y se avisa.
+
+**Reglas de fusión:**
+- *Negocios guardados:* por negocio, gana el más reciente; al quitar uno queda una «lápida» para que se quite también en los demás dispositivos; si se vuelve a guardar después, se conserva.
+- *Historial, búsquedas y «no contactar»:* se unen sin perder nada. Un bloqueo nunca se pierde (por eso quitarlo en un dispositivo no lo quita en otro todavía).
+- *Perfil y ajustes de mensajes:* gana el cambio más reciente; volver a guardar lo mismo no cuenta como cambio.
+- *Eventos:* solo se agregan; el servidor ignora duplicados por id.
+
+**Nunca se sube:** la clave de Google (`quota`), las claves de IA, el texto de reseñas ni los horarios de Google Places.
+
+**Cada usuario nuevo** recibe su propia organización (trigger `handle_new_user`); la estructura ya soporta equipos (`memberships`) cuando se defina el modelo de planes.
+
+**Pendiente en la Fase 1:** crear el proyecto y aplicar el SQL; probar el flujo real (registro, inicio de sesión, dos dispositivos); servidor intermediario para Gemini/Places (Edge Functions) que saque las claves del navegador; WhatsApp oficial; planes.
